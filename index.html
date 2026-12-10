@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b5121b">
+<title>ХРИСТОС ВОСКРЕС — Песни</title>
+<style>
+:root{--red:#b5121b;--bg:#f3f3f1;--ink:#262626;--mut:#8b8b8b;--line:#e3e3e0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{background:var(--red);color:#fff;text-align:center;font-weight:800;font-size:22px;letter-spacing:.12em;padding:calc(env(safe-area-inset-top) + 14px) 12px 14px}
+.sub{text-align:center;color:var(--red);font:italic 19px/1.25 Georgia,"Times New Roman",serif;padding:12px 14px 2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px 40px}
+.search{display:block;position:relative;margin:12px 0}
+.search svg{position:absolute;left:15px;top:13px;width:20px;height:20px;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round}
+.search input{width:100%;height:46px;border:1px solid var(--line);border-radius:23px;background:#fff;padding:0 16px 0 44px;font-size:16px;color:var(--ink);outline:none}
+.search input:focus{border-color:var(--red)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:2px solid transparent;border-radius:16px;padding:14px 6px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stage.on{border-color:var(--red);background:#fdf0ef}
+.dot{flex:none;width:28px;height:28px;border-radius:50%}
+.pre{background:#fff;border:2px solid #bdbdbd}
+.cat{background:#2f6fcf}
+.ele{background:#2e9e57}
+.lit{background:#f2c230}
+.pills{display:flex;gap:8px;overflow-x:auto;margin:12px -14px 4px;padding:2px 14px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:14px}
+.pill.on{background:var(--red);border-color:var(--red);color:#fff}
+.count{color:var(--mut);font-size:14px;margin:10px 4px 8px}
+.song{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:0;border-radius:14px;padding:12px 14px;margin:0 0 8px;box-shadow:0 1px 2px rgba(0,0,0,.07)}
+.song .dot{width:22px;height:22px}
+.song .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.song .no{color:var(--mut);font-size:13px}
+.song:active,.pill:active,.stage:active{filter:brightness(.96)}
+.msg{color:var(--mut);text-align:center;padding:18px 10px;font-size:15px}
+.msg a{color:var(--red)}
+#view{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10;background:var(--bg);display:none;flex-direction:column}
+#view.open{display:flex}
+.vbar{display:flex;align-items:center;gap:10px;background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}
+.back{flex:none;background:rgba(255,255,255,.2);border:0;border-radius:18px;padding:8px 14px;color:#fff;font-weight:600}
+.vt{flex:1;min-width:0;font-weight:700;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tools{display:flex;justify-content:flex-end;padding:8px 12px 0}
+.fs-btn{background:#fff;border:1px solid var(--line);border-radius:18px;padding:7px 14px;font-size:14px;font-weight:600;color:var(--red)}
+#pdf{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px}
+#pdf canvas{display:block;margin:0 auto 10px;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+#pdf iframe{width:100%;height:100%;min-height:70vh;border:0;background:#fff}
+#aud{background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(env(safe-area-inset-bottom) + 8px)}
+#aud[hidden]{display:none}
+#aud audio{display:block;width:100%}
+#fsx{display:none;position:fixed;z-index:20;right:10px;top:calc(env(safe-area-inset-top) + 10px);background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:18px;padding:8px 14px;font-size:14px}
+body.fs .vbar,body.fs .tools,body.fs #aud{display:none}
+body.fs #fsx{display:block}
+</style>
+</head>
+<body>
+
+<header class="top">ХРИСТОС ВОСКРЕС</header>
+<div class="sub">Песни Неокатехуменального Пути</div>
+
+<main class="wrap">
+  <label class="search">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    <input id="q" type="search" placeholder="Поиск песен" aria-label="Поиск песен" autocomplete="off" enterkeyhint="search">
+  </label>
+  <div class="grid" id="stages"></div>
+  <div class="pills" id="pills"></div>
+  <div class="count" id="cnt">…</div>
+  <div id="msg"></div>
+  <div id="list"></div>
+</main>
+
+<section id="view" aria-label="Песня">
+  <div class="vbar">
+    <button class="back" id="back">← Назад</button>
+    <div class="vt" id="vt"></div>
+  </div>
+  <div class="tools"><button class="fs-btn" id="fs">На весь экран</button></div>
+  <div id="pdf"></div>
+  <div id="aud" hidden><audio id="au" controls preload="metadata"></audio></div>
+</section>
+<button id="fsx">✕ Свернуть</button>
+
+<script>
+/* ===== Настройки ===== */
+const CFG={
+  total:239,
+  titles:['titulos.txt.rtf','titulos.txt'],
+  pdfDir:'fotos',
+  audioDir:'audios',
+  audioExt:['mp3','m4a','wav'],            // порядок проверки аудио
+  pdfjs:['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/','https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/']
+};
+
+/* ===== Данные: этапы и литургические моменты ===== */
+const R=s=>new Set(s.split(/[,\s]+/).filter(Boolean).map(Number));
+const STAGES={
+  pre:['Прекатехуменат',R(`1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 21, 23, 24, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 42, 43, 44, 45, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57, 58, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 73, 74, 75, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 107, 108, 109, 110, 111, 112, 113, 115, 116, 117, 119, 120, 124, 125, 126, 127, 128, 129, 132, 133, 134, 136, 137, 140, 141, 142, 144, 145, 147, 148, 149, 150, 151, 152, 154, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 169, 170, 171, 172, 173, 174, 175, 177, 180, 181, 182, 189, 190, 193, 194, 195, 197, 198, 199, 200, 204, 205, 206, 207, 208, 209, 210, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 232, 233, 234, 235, 236, 237, 238, 239`)],
+  cat:['Катехуменат',R(`41, 51, 59, 72, 92, 106, 114, 138, 139, 143, 146, 191, 192, 211, 212, 231`)],
+  ele:['Избрание',R(`118`)],
+  lit:['Литургия',R(`10, 13, 17, 18, 19, 20, 22, 25, 26, 76, 77, 78, 79, 80, 121, 122, 123, 130, 131, 135, 153, 155, 167, 168, 176, 178, 179, 183, 184, 185, 186, 187, 188, 196, 201, 202, 203`)]
+};
+const MOMENTS=[
+  ['Адвент',R(`24, 38, 43, 48, 64, 68, 71, 88, 89, 124, 137, 140, 150, 171, 174, 194, 212, 223`)],
+  ['Рождество',R(`14, 120, 137, 154, 156, 174, 222, 230`)],
+  ['Великий пост',R(`4, 5, 9, 28, 30, 37, 39, 41, 42, 57, 58, 66, 74, 75, 83, 90, 91, 95, 97, 98, 99, 100, 102, 104, 105, 110, 113, 116, 127, 128, 129, 133, 138, 147, 148, 152, 172, 175, 177, 192, 205, 207, 208, 217, 221, 227, 236, 239`)],
+  ['Пасха и пятидесятница',R(`7, 8, 11, 15, 16, 23, 29, 32, 34, 38, 40, 49, 50, 52, 53, 54, 55, 62, 69, 70, 81, 84, 88, 93, 94, 105, 112, 115, 119, 125, 132, 142, 149, 154, 157, 158, 160, 169, 170, 180, 189, 190, 193, 195, 197, 210, 214, 215, 218, 219, 228, 229, 234, 238`)],
+  ['Дева Мария',R(`1, 2, 5, 6, 9, 14, 27, 71, 82, 88, 105, 124, 125, 126, 127, 128, 133, 142, 152, 182, 215, 232,`)],
+  ['Дети',R(`29, 45, 120, 156, 158, 174, 222`)],
+  ['Вход',R(`11, 12, 21, 27, 34, 37, 39, 43, 44, 55, 56, 65, 68, 85, 90, 101, 102, 110, 119, 151, 169, 173, 194, 210, 217, 219, 223, 226, 230, 234`)],
+  ['Мир',R(`29, 32, 45, 70, 94, 103, 181, 197, 198, 199, 223, 233`)],
+  ['Преломление хлеба',R(`9, 42, 49, 63, 75, 105, 117, 128, 132, 141, 147, 148, 152, 177, 214, 215,`)],
+  ['Причастие',R(`23, 30, 40, 50, 54, 55, 62, 69, 109, 114, 115, 116, 119, 125, 149, 154, 169, 180, 197, 200, 210, 211, 213, 228, 230`)],
+  ['Конец',R(`23, 38, 40, 73, 82, 87, 88, 93, 103, 109, 115, 173, 197, 213, 223, 238`)]
+];
+
+/* ===== Утилиты ===== */
+const $=id=>document.getElementById(id),pad=n=>String(n).padStart(5,'0'),code=n=>'canto_'+pad(n);
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const plural=(n,f)=>{const a=n%100,b=n%10;return a>10&&a<20?f[2]:b===1?f[0]:b>1&&b<5?f[1]:f[2]};
+let titles=[];
+const title=n=>titles[n-1]||'Песня '+n;
+const stageOf={};
+for(const k in STAGES)for(const n of STAGES[k][1])stageOf[n]=k;
+const F={q:'',stage:null,mom:new Set()};
+
+/* ===== Чтение titulos.txt.rtf (RTF → строки) ===== */
+function parseRTF(u){
+  let s='';
+  for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
+  const CP={866:'ibm866',1250:'windows-1250',1251:'windows-1251',1252:'windows-1252',10000:'macintosh',10007:'x-mac-cyrillic',20866:'koi8-r'},
+        CS={204:'windows-1251',238:'windows-1250'},
+        SP={tab:' ',emdash:'—',endash:'–',lquote:'‘',rquote:'’',ldblquote:'“',rdblquote:'”',bullet:'•'},
+        DEST=/^(fonttbl|colortbl|stylesheet|info|pict|object|header[lrf]?|footer[lrf]?|listtable|listoverridetable|rsidtbl|themedata|colorschememapping|latentstyles|datastore|xmlnstbl|filetbl|fldinst)$/;
+  const cp=/\\ansicpg(\d+)/.exec(s),doc=(cp&&CP[cp[1]])||'windows-1251',fonts={};
+  for(const m of s.matchAll(/\\f(\d+)[^{}]*?\\fcharset(\d+)/g))fonts[m[1]]=CS[m[2]];
+  const out=[],gs=[],re=/\\([a-zA-Z]+)(-?\d+)? ?/y;
+  let g={skip:0,uc:1,sk:0,f:-1},line='',bytes=[];
+  const flush=()=>{if(bytes.length){line+=new TextDecoder(fonts[g.f]||doc).decode(new Uint8Array(bytes));bytes=[]}};
+  const nl=()=>{flush();out.push(line);line=''};
+  for(let i=0,L=s.length;i<L;){
+    const c=s[i];
+    if(c==='{'){flush();gs.push(g);g={...g,sk:0};i++}
+    else if(c==='}'){flush();g=gs.pop()||g;i++}
+    else if(c==='\\'){
+      const d=s[i+1];
+      if(d===undefined)break;
+      if(d==="'"){
+        const b=parseInt(s.substr(i+2,2),16);i+=4;
+        if(!g.skip){if(g.sk>0)g.sk--;else if(b===b)bytes.push(b)}
+      }else if(/[a-zA-Z]/.test(d)){
+        flush();re.lastIndex=i;
+        const m=re.exec(s),w=m[1],p=m[2]===undefined?null:+m[2];
+        i=re.lastIndex;g.sk=0;
+        if(DEST.test(w))g.skip=1;
+        else if(!g.skip){
+          if(w==='par')nl();
+          else if(w==='u'&&p!==null){line+=String.fromCharCode(p<0?p+65536:p);g.sk=g.uc}
+          else if(w==='uc'&&p!==null)g.uc=p;
+          else if(w==='f'&&p!==null)g.f=p;
+          else if(SP[w])line+=SP[w];
+        }
+      }else{
+        i+=2;flush();g.sk=0;
+        if(d==='*')g.skip=1;
+        else if(!g.skip){
+          if(d==='\n'||d==='\r'){if(d==='\r'&&s[i]==='\n')i++;nl()}
+          else if(d==='~')line+=' ';
+          else if(d==='_')line+='-';
+          else if(d==='\\'||d==='{'||d==='}')line+=d;
+        }
+      }
+    }else{
+      i++;
+      if(c==='\n'||c==='\r'||g.skip)continue;
+      if(g.sk>0){g.sk--;continue}
+      const k=c.charCodeAt(0);
+      if(k>127)bytes.push(k);else{flush();line+=c}
+    }
+  }
+  flush();
+  if(line)out.push(line);
+  while(out.length&&!out[out.length-1].trim())out.pop();
+  return out.map(x=>x.replace(/\s+/g,' ').trim());
+}
+
+async function loadTitles(){
+  for(const f of CFG.titles){
+    try{
+      const r=await fetch(f);
+      if(!r.ok)continue;
+      const u=new Uint8Array(await r.arrayBuffer());
+      let t;
+      if(String.fromCharCode.apply(null,u.subarray(0,32)).includes('{\\rtf'))t=parseRTF(u);
+      else{
+        let x;
+        try{x=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){x=new TextDecoder('windows-1251').decode(u)}
+        t=x.replace(/^\uFEFF/,'').split(/\r?\n/).map(s=>s.trim());
+        while(t.length&&!t[t.length-1])t.pop();
+      }
+      if(t.length)return t;
+    }catch(e){}
+  }
+  return null;
+}
+
+/* ===== Список, поиск и фильтры ===== */
+function render(){
+  const q=F.q.trim().replace(/^[#№\s]+/,''),nq=norm(q),isN=/^\d+$/.test(q),res=[];
+  for(let n=1;n<=CFG.total;n++){
+    if(F.stage&&(stageOf[n]||'pre')!==F.stage)continue;
+    let ok=true;
+    for(const i of F.mom)if(!MOMENTS[i][1].has(n)){ok=false;break}
+    if(!ok)continue;
+    if(q&&!(isN?String(n).startsWith(q):norm(title(n)).includes(nq)))continue;
+    res.push(n);
+  }
+  $('cnt').textContent=res.length+' '+plural(res.length,['песня','песни','песен']);
+  $('list').innerHTML=res.length
+    ?res.map(n=>`<button class="song" data-n="${n}"><span class="dot ${stageOf[n]||'pre'}"></span><span class="t">${esc(title(n))}</span><span class="no">${n}</span></button>`).join('')
+    :'<p class="msg">Ничего не найдено</p>';
+}
+
+$('stages').innerHTML=Object.keys(STAGES).map(k=>`<button class="stage" data-k="${k}" aria-pressed="false"><span class="dot ${k}"></span>${STAGES[k][0]}</button>`).join('');
+$('pills').innerHTML=MOMENTS.map((m,i)=>`<button class="pill" data-i="${i}" aria-pressed="false">${m[0]}</button>`).join('');
+
+$('stages').onclick=e=>{
+  const b=e.target.closest('.stage');if(!b)return;
+  F.stage=F.stage===b.dataset.k?null:b.dataset.k;
+  document.querySelectorAll('.stage').forEach(x=>{const on=x.dataset.k===F.stage;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+  render();
+};
+$('pills').onclick=e=>{
+  const b=e.target.closest('.pill');if(!b)return;
+  const i=+b.dataset.i;
+  F.mom.has(i)?F.mom.delete(i):F.mom.add(i);
+  const on=F.mom.has(i);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  render();
+};
+$('q').oninput=e=>{F.q=e.target.value;render()};
+$('list').onclick=e=>{const b=e.target.closest('.song');if(b)openSong(+b.dataset.n)};
+
+/* ===== PDF (PDF.js — работает и на Android/iOS) ===== */
+let pdfLib=null,pdfDoc=null,rid=0,lastW=0;
+const loadPdfJs=()=>pdfLib||(pdfLib=(async()=>{
+  if(window.pdfjsLib)return window.pdfjsLib;
+  for(const b of CFG.pdfjs){
+    try{
+      await new Promise((ok,no)=>{const s=document.createElement('script');s.src=b+'pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+      pdfjsLib.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.js';
+      return pdfjsLib;
+    }catch(e){}
+  }
+  pdfLib=null;return null;
+})());
+
+async function drawPdf(){
+  const id=++rid,doc=pdfDoc,box=$('pdf'),w=box.clientWidth-16,r=Math.min(window.devicePixelRatio||1,3);
+  lastW=box.clientWidth;box.innerHTML='';
+  for(let p=1;p<=doc.numPages;p++){
+    const pg=await doc.getPage(p);if(id!==rid)return;
+    const vp=pg.getViewport({scale:w/pg.getViewport({scale:1}).width*r}),cv=document.createElement('canvas');
+    cv.width=Math.floor(vp.width);cv.height=Math.floor(vp.height);
+    cv.style.width=w+'px';cv.style.height=vp.height/r+'px';
+    box.appendChild(cv);
+    await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+    if(id!==rid)return;
+  }
+}
+
+async function showPdf(n,my){
+  const box=$('pdf'),url=`${CFG.pdfDir}/${code(n)}.pdf`;
+  box.innerHTML='<p class="msg">Загрузка…</p>';
+  const lib=await loadPdfJs();
+  if(my!==tok)return;
+  if(!lib){box.innerHTML=`<iframe src="${url}" title="PDF"></iframe>`;return}
+  try{
+    const doc=await lib.getDocument(url).promise;
+    if(my!==tok){doc.destroy();return}
+    pdfDoc=doc;
+    await drawPdf();
+  }catch(e){
+    if(my===tok)box.innerHTML=`<p class="msg">Не удалось загрузить PDF.<br><a href="${url}" target="_blank" rel="noopener">Открыть файл</a></p>`;
+  }
+}
+
+let rt;
+addEventListener('resize',()=>{
+  clearTimeout(rt);
+  rt=setTimeout(()=>{if(cur&&pdfDoc&&$('pdf').clientWidth!==lastW)drawPdf().catch(()=>{})},250);
+});
+
+/* ===== Аудио: mp3 → m4a → wav ===== */
+const aCache={};
+async function showAudio(n,my){
+  if(!(n in aCache)){
+    const urls=CFG.audioExt.map(e=>`${CFG.audioDir}/${code(n)}.${e}`);
+    const ok=await Promise.all(urls.map(u=>fetch(u,{method:'HEAD'})
+      .then(r=>r.ok&&!/html/i.test(r.headers.get('content-type')||''))
+      .catch(()=>null)));
+    let i=ok.indexOf(true);if(i<0)i=ok.indexOf(null);
+    aCache[n]=i<0?'':urls[i];
+  }
+  if(my!==tok||!aCache[n])return;
+  $('au').src=aCache[n];
+  $('aud').hidden=false;
+}
+$('au').onerror=()=>{$('aud').hidden=true};
+
+/* ===== Экран песни ===== */
+let cur=0,tok=0;
+function openSong(n,fromHist){
+  cur=n;const my=++tok;
+  $('vt').textContent=title(n);
+  $('view').classList.add('open');
+  document.body.style.overflow='hidden';
+  $('pdf').scrollTop=0;
+  $('aud').hidden=true;
+  $('au').removeAttribute('src');
+  if(!fromHist)history.pushState({n},'','#'+n);
+  showPdf(n,my);
+  showAudio(n,my);
+}
+function closeSong(){
+  cur=0;tok++;rid++;
+  toggleFs(false);
+  $('view').classList.remove('open');
+  document.body.style.overflow='';
+  const a=$('au');a.pause();a.removeAttribute('src');a.load();
+  $('aud').hidden=true;
+  if(pdfDoc){pdfDoc.destroy();pdfDoc=null}
+  $('pdf').innerHTML='';
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
+}
+function toggleFs(on){
+  document.body.classList.toggle('fs',on);
+  const d=document;
+  if(on&&d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>{});
+  else if(!on&&d.fullscreenElement)d.exitFullscreen().catch(()=>{});
+}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('fs')});
+$('back').onclick=()=>history.state&&history.state.n?history.back():closeSong();
+$('fs').onclick=()=>toggleFs(true);
+$('fsx').onclick=()=>toggleFs(false);
+window.onpopstate=e=>{const n=e.state&&e.state.n;n?openSong(n,true):cur&&closeSong()};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&cur)document.body.classList.contains('fs')?toggleFs(false):$('back').click();
+});
+
+/* ===== Запуск ===== */
+(async()=>{
+  const t=await loadTitles();
+  if(t)titles=t;
+  else $('msg').innerHTML='<p class="msg">Не удалось загрузить titulos.txt.rtf — показаны только номера песен.</p>';
+  render();
+  const h=parseInt(location.hash.slice(1),10);
+  if(h>=1&&h<=CFG.total)openSong(h,true);
+  setTimeout(loadPdfJs,1500);
+})();
+</script>
+</body>
+</html>
