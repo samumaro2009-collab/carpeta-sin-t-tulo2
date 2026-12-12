@@ -295,21 +295,18 @@ addEventListener('resize',()=>{
 });
 
 /* ===== Аудио: mp3 → m4a → wav ===== */
-const aCache={};
-async function showAudio(n,my){
-  if(!(n in aCache)){
-    const urls=CFG.audioExt.map(e=>`${CFG.audioDir}/${code(n)}.${e}`);
-    const ok=await Promise.all(urls.map(u=>fetch(u,{method:'HEAD'})
-      .then(r=>r.ok&&!/html/i.test(r.headers.get('content-type')||''))
-      .catch(()=>null)));
-    let i=ok.indexOf(true);if(i<0)i=ok.indexOf(null);
-    aCache[n]=i<0?'':urls[i];
-  }
-  if(my!==tok||!aCache[n])return;
-  $('au').src=aCache[n];
-  $('aud').hidden=false;
+function showAudio(n,my){
+let idx=0;
+const au=$('au'),aud=$('aud');
+aud.hidden=false;
+function tryNext(){
+if(my!==tok)return;
+if(idx>=CFG.audioExt.length){aud.hidden=true;return;}
+au.src=`${CFG.audioDir}/${code(n)}.${CFG.audioExt[idx++]}`;
 }
-$('au').onerror=()=>{$('aud').hidden=true};
+au.onerror=tryNext;
+tryNext();
+}
 
 /* ===== Экран песни ===== */
 let cur=0,tok=0;
