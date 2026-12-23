@@ -368,5 +368,19 @@ document.addEventListener('keydown',e=>{
   setTimeout(loadPdfJs,1500);
 })();
 </script>
+  <script>
+    let wakeLock = null;
+    async function requestWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLock = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") requestWakeLock();
+    });
+    window.addEventListener("load", requestWakeLock);
+  </script>
 </body>
 </html>
