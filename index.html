@@ -55,6 +55,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 body.fs .vbar,body.fs .tools,body.fs #aud{display:none}
 body.fs #fsx{display:block}
 </style>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon.svg">
+  <meta name="theme-color" content="#7a1c1c">
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
+    }
+  </script>
 </head>
 <body>
 
