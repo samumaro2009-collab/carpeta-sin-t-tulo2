@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <meta name="theme-color" content="#b5121b">
 <title>ХРИСТОС ВОСКРЕС — Песни</title>
 <style>
@@ -103,6 +103,49 @@ body.fs #fsx{display:block}
     overflow-x: auto; margin: 0; color: #1a1a1a;
   }
   .ch { color: #b81d1d; font-weight: 700; }
+
+  /* ===== Zoom y desplazamiento en pantalla completa ===== */
+  body.fs #pdf {
+    overflow: auto !important;
+    touch-action: pan-x pan-y pinch-zoom !important;
+    -webkit-overflow-scrolling: touch;
+    display: block !important;
+  }
+  body.fs #pdf canvas {
+    max-width: none !important;
+    transform-origin: top left;
+  }
+  #fs-ctrls {
+    display: none;
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    z-index: 9999;
+    gap: 8px;
+    align-items: center;
+  }
+  body.fs #fs-ctrls {
+    display: flex;
+  }
+  body.fs #fsx {
+    position: static !important;
+    display: inline-flex !important;
+  }
+  .fs-zbtn {
+    background: rgba(25, 25, 25, 0.85);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+  }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -156,7 +199,11 @@ body.fs #fsx{display:block}
     <pre class="tr-body" id="tr-body"></pre>
   </div>
 </section>
-<button id="fsx">✕ Свернуть</button>
+<div id="fs-ctrls">
+  <button type="button" class="fs-zbtn" id="fs-zout" aria-label="Уменьшить">−</button>
+  <button type="button" class="fs-zbtn" id="fs-zin" aria-label="Увеличить">+</button>
+  <button id="fsx">✕ Свернуть</button>
+</div>
 
 <script>
 /* ===== Настройки ===== */
@@ -409,7 +456,7 @@ function closeSong(){
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 }
 function toggleFs(on){
-  document.body.classList.toggle('fs',on);
+  document.body.classList.toggle('fs',on);if(!on){fsZoom=1.0;applyFsZoom();}
   const d=document;
   if(on&&d.documentElement.requestFullscreen)d.documentElement.requestFullscreen().catch(()=>{});
   else if(!on&&d.fullscreenElement)d.exitFullscreen().catch(()=>{});
@@ -484,6 +531,45 @@ async function showChords(n,my){
 $("tr-minus").onclick=()=>{semi--;renderChords();};
 $("tr-plus").onclick=()=>{semi++;renderChords();};
 $("tr-orig").onclick=()=>{semi=0;renderChords();};
+
+
+/* ===== Zoom tactil y botones en pantalla completa ===== */
+let fsZoom = 1.0;
+function applyFsZoom() {
+  const box = $('pdf');
+  const baseW = box.clientWidth - 16;
+  box.querySelectorAll('canvas').forEach(cv => {
+    const ratio = cv.height / cv.width;
+    const newW = Math.round(baseW * fsZoom);
+    cv.style.width = newW + 'px';
+    cv.style.height = Math.round(newW * ratio) + 'px';
+  });
+}
+$('fs-zin').onclick = () => { fsZoom = Math.min(3.5, +(fsZoom + 0.35).toFixed(2)); applyFsZoom(); };
+$('fs-zout').onclick = () => { fsZoom = Math.max(0.8, +(fsZoom - 0.35).toFixed(2)); applyFsZoom(); };
+
+let pinchStartDist = 0, pinchStartZoom = 1.0;
+const pdfEl = $('pdf');
+pdfEl.addEventListener('touchstart', e => {
+  if (document.body.classList.contains('fs') && e.touches.length === 2) {
+    pinchStartDist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    pinchStartZoom = fsZoom;
+  }
+}, { passive: true });
+
+pdfEl.addEventListener('touchmove', e => {
+  if (document.body.classList.contains('fs') && e.touches.length === 2 && pinchStartDist > 0) {
+    const dist = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    fsZoom = Math.min(3.5, Math.max(0.8, +(pinchStartZoom * (dist / pinchStartDist)).toFixed(2)));
+    applyFsZoom();
+  }
+}, { passive: true });
 
 /* ===== Запуск ===== */
 (async()=>{
