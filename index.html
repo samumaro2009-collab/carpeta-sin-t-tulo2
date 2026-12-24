@@ -230,6 +230,24 @@ body.fs #fsx{display:block}
   }
   .tab-page.active { display: block; }
   .tab-title { text-align: center; font-size: 20px; font-weight: 700; margin: 4px 0 20px; }
+
+  .tuner-box { text-align:center; padding-top:4px; }
+  .tuner-gauge-wrap { position:relative; width:100%; max-width:320px; margin:0 auto 4px; }
+  .tuner-gauge { width:100%; display:block; }
+  .tuner-readout { position:absolute; left:0; right:0; top:48px; font-size:56px; font-weight:700; line-height:1; pointer-events:none; display:flex; align-items:flex-start; justify-content:center; }
+  .tuner-readout .t-acc { font-size:38px; margin-left:1px; }
+  .tuner-readout .t-oct { font-size:22px; margin-top:4px; margin-left:2px; }
+  .tuner-status { font-size:22px; font-weight:600; color:#777; margin:2px 0 4px; }
+  .tuner-status.ok { color:#34a853; } .tuner-status.warn { color:#e6a119; } .tuner-status.off { color:#d94136; }
+  .tuner-hz { font-size:15px; color:#777; margin-bottom:18px; min-height:20px; }
+  .tuner-strings { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin:0 auto 12px; }
+  .tuner-note-btn { background:#efede8; border:1px solid #ded9ce; border-radius:12px; padding:11px 2px; font-size:14px; font-weight:700; color:#222; cursor:pointer; }
+  .tuner-note-btn.active { background:#b81d1d!important; color:#fff!important; border-color:#b81d1d!important; }
+  .tuner-sub { font-size:13px; color:#777; margin-bottom:14px; }
+  .tuner-vol-track { width:100%; height:4px; background:#e5e0d5; border-radius:4px; overflow:hidden; margin-bottom:14px; }
+  .tuner-vol-fill { width:0%; height:100%; background:#b81d1d; transition:width .08s linear; }
+  .tuner-toggle { width:100%; padding:15px; border:none; border-radius:14px; background:#b81d1d; color:#fff; font-size:17px; font-weight:700; cursor:pointer; margin-bottom:14px; }
+  .tuner-toggle.running { background:#8a8680; }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -260,7 +278,7 @@ body.fs #fsx{display:block}
 
 <section id="tab-tuner" class="tab-page">
   <h2 class="tab-title">Тюнер</h2>
-  <div id="tuner-root"><p class="msg">Раздел «Тюнер» готов к подключению.</p></div>
+  <div id="tuner-root"><div class="tuner-box"><div class="tuner-gauge-wrap"><svg class="tuner-gauge" viewBox="0 0 300 165"><path d="M 35 140 A 115 115 0 0 1 265 140" fill="none" stroke="#dedad2" stroke-width="10" stroke-linecap="round"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-45.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-40.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-36.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-31.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-27.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-22.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-18.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-13.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-9.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(-4.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(4.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(9.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(13.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(18.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(22.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(27.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(31.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(36.0 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(40.5 150 140)"/><line x1="150" y1="36" x2="150" y2="45" stroke="#c8c3b8" stroke-width="2" stroke-linecap="round" transform="rotate(45.0 150 140)"/><path id="tuner-arc" d="" fill="none" stroke="#d94136" stroke-width="10" stroke-linecap="round"/><path d="M 136 26 A 115 115 0 0 1 164 26" fill="none" stroke="#7bd389" stroke-width="10" stroke-linecap="round"/><text x="26" y="158" font-size="18" fill="#888">♭</text><text x="264" y="158" font-size="18" fill="#888">#</text><g id="tuner-needle" transform="rotate(0 150 140)"><line id="tuner-nline" x1="150" y1="140" x2="150" y2="20" stroke="#8e8a84" stroke-width="4" stroke-linecap="round"/><line id="tuner-ncross" x1="141" y1="62" x2="159" y2="62" stroke="#8e8a84" stroke-width="3" stroke-linecap="round"/><circle id="tuner-ncirc" cx="150" cy="140" r="8" fill="#fff" stroke="#8e8a84" stroke-width="4"/></g></svg><div class="tuner-readout" id="tuner-note"></div></div><div class="tuner-status" id="tuner-status">Тюнер выключен</div><div class="tuner-hz" id="tuner-hz"></div><div class="tuner-strings"><button type="button" class="tuner-note-btn" data-freq="82.41">Ми<sub>2</sub></button><button type="button" class="tuner-note-btn" data-freq="110.00">Ля<sub>2</sub></button><button type="button" class="tuner-note-btn" data-freq="146.83">Ре<sub>3</sub></button><button type="button" class="tuner-note-btn" data-freq="196.00">Соль<sub>3</sub></button><button type="button" class="tuner-note-btn" data-freq="246.94">Си<sub>3</sub></button><button type="button" class="tuner-note-btn" data-freq="329.63">Ми<sub>4</sub></button></div><div class="tuner-sub">Стандартный строй · нажмите на струну, чтобы услышать ноту</div><div class="tuner-vol-track"><div class="tuner-vol-fill" id="tuner-vol"></div></div><button type="button" class="tuner-toggle" id="tuner-btn">🎤 Включить</button><div class="tuner-sub">Поднесите телефон к гитаре и дёрните открытую струну</div></div></div>
 </section>
 
 <section id="tab-news" class="tab-page">
@@ -744,9 +762,87 @@ function switchTab(tab) {
   $('tab-tuner').classList.toggle('active', tab === 'tuner');
   $('tab-news').classList.toggle('active', tab === 'news');
   $('tab-settings').classList.toggle('active', tab === 'settings');
+  if(tab!=='tuner'&&typeof tunerRunning!=='undefined'&&tunerRunning)stopTuner();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.bnav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+
+let audioCtx=null,micStream=null,analyser=null,tunerRaf=0,tunerRunning=false;
+const NOTE_NAMES_RU=['До','До#','Ре','Ре#','Ми','Фа','Фа#','Соль','Соль#','Ля','Ля#','Си'];
+function playRefTone(freq,btn){
+  document.querySelectorAll('.tuner-note-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); setTimeout(()=>btn.classList.remove('active'),1100);
+  const ctx=audioCtx||new(window.AudioContext||window.webkitAudioContext)(); audioCtx=ctx;
+  if(ctx.state==='suspended')ctx.resume();
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type='triangle'; osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0.001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.35,ctx.currentTime+0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+1.2);
+  osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+1.25);
+}
+document.querySelectorAll('.tuner-note-btn').forEach(b=>b.onclick=()=>playRefTone(parseFloat(b.dataset.freq),b));
+function autoCorrelate(buf,sr){
+  let SIZE=buf.length,rms=0;
+  for(let i=0;i<SIZE;i++)rms+=buf[i]*buf[i];
+  if(Math.sqrt(rms/SIZE)<0.012)return -1;
+  let r1=0,r2=SIZE-1,th=0.2;
+  for(let i=0;i<SIZE/2;i++)if(Math.abs(buf[i])<th){r1=i;break;}
+  for(let i=1;i<SIZE/2;i++)if(Math.abs(buf[SIZE-i])<th){r2=SIZE-i;break;}
+  buf=buf.slice(r1,r2); SIZE=buf.length;
+  const c=new Array(SIZE).fill(0);
+  for(let i=0;i<SIZE;i++)for(let j=0;j<SIZE-i;j++)c[i]+=buf[j]*buf[j+i];
+  let d=0; while(c[d]>c[d+1])d++;
+  let mv=-1,mp=-1;
+  for(let i=d;i<SIZE;i++)if(c[i]>mv){mv=c[i];mp=i;}
+  return sr/mp;
+}
+function setNeedleColor(col){['tuner-nline','tuner-ncross','tuner-ncirc','tuner-arc'].forEach(id=>$(id).setAttribute('stroke',col));}
+function drawDevianceArc(deg){
+  const arc=$('tuner-arc'); if(Math.abs(deg)<2){arc.setAttribute('d','');return;}
+  const r=115,rad=deg*Math.PI/180,x=150+r*Math.sin(rad),y=140-r*Math.cos(rad);
+  arc.setAttribute('d','M 150 25 A '+r+' '+r+' 0 0 '+(deg>0?1:0)+' '+x.toFixed(1)+' '+y.toFixed(1));
+}
+function updateTuner(){
+  if(!tunerRunning)return;
+  const buf=new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(buf);
+  let rms=0; for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];
+  $('tuner-vol').style.width=Math.min(100,Math.round(Math.sqrt(rms/buf.length)*650))+'%';
+  const freq=autoCorrelate(buf,audioCtx.sampleRate);
+  if(freq>60&&freq<1000){
+    const nn=12*(Math.log(freq/440)/Math.log(2))+69,rd=Math.round(nn),ct=Math.floor((nn-rd)*100);
+    const raw=NOTE_NAMES_RU[(rd%12+12)%12],hs=raw.endsWith('#'),base=hs?raw.slice(0,-1):raw,oct=Math.floor(rd/12)-1;
+    $('tuner-note').innerHTML=base+(hs?O+'span class="t-acc"'+C+'#'+O+'/span'+C:'')+O+'span class="t-oct"'+C+oct+O+'/span'+C;
+    $('tuner-hz').textContent=freq.toFixed(1)+' Гц   '+(ct>0?'+'+ct:ct)+' ¢';
+    const deg=Math.max(-45,Math.min(45,ct*0.9));
+    $('tuner-needle').setAttribute('transform','rotate('+deg+' 150 140)'); drawDevianceArc(deg);
+    if(Math.abs(ct)<=5){setNeedleColor('#34a853');$('tuner-status').textContent='Настроено';$('tuner-status').className='tuner-status ok';}
+    else if(Math.abs(ct)<=15){setNeedleColor('#e6a119');$('tuner-status').textContent=ct<0?'Подтяните':'Ослабьте';$('tuner-status').className='tuner-status warn';}
+    else{setNeedleColor('#d94136');$('tuner-status').textContent=ct<0?'Подтяните':'Ослабьте';$('tuner-status').className='tuner-status off';}
+  }
+  tunerRaf=requestAnimationFrame(updateTuner);
+}
+async function startTuner(){
+  try{
+    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')await audioCtx.resume();
+    const src=audioCtx.createMediaStreamSource(micStream);
+    analyser=audioCtx.createAnalyser(); analyser.fftSize=2048; src.connect(analyser); tunerRunning=true;
+    $('tuner-btn').textContent='🔇 Выключить'; $('tuner-btn').classList.add('running');
+    $('tuner-status').textContent='Слушаю гитару…'; updateTuner();
+  }catch(e){alert('Разрешите доступ к микрофону в браузере.');}
+}
+function stopTuner(){
+  tunerRunning=false; cancelAnimationFrame(tunerRaf);
+  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+  $('tuner-btn').textContent='🎤 Включить'; $('tuner-btn').classList.remove('running');
+  $('tuner-note').textContent=''; $('tuner-hz').textContent='';
+  $('tuner-status').textContent='Тюнер выключен'; $('tuner-status').className='tuner-status';
+  $('tuner-needle').setAttribute('transform','rotate(0 150 140)'); setNeedleColor('#8e8a84'); drawDevianceArc(0); $('tuner-vol').style.width='0%';
+}
+$('tuner-btn').onclick=()=>tunerRunning?stopTuner():startTuner();
 
 /* ===== Запуск ===== */
 (async()=>{
