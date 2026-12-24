@@ -146,6 +146,57 @@ body.fs #fsx{display:block}
     justify-content: center;
     backdrop-filter: blur(6px);
   }
+
+  /* ===== Мини-плеер в главном меню ===== */
+  #mini-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  #mini-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #7a1c1c;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    text-decoration: underline;
+    flex: 1;
+  }
+  #mini-close {
+    background: none;
+    border: none;
+    font-size: 18px;
+    line-height: 1;
+    color: #555;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  #aud.floating {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    z-index: 9000;
+    background: #fcfaf5;
+    border: 1px solid #d5cec0;
+    border-radius: 14px;
+    padding: 10px 12px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  }
+  #aud.floating #mini-bar {
+    display: flex;
+  }
+  #aud.floating audio {
+    width: 100%;
+    height: 38px;
+  }
+  body.has-mini main {
+    padding-bottom: 105px;
+  }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -181,7 +232,13 @@ body.fs #fsx{display:block}
   </div>
   <div class="tools"><button class="fs-btn" id="fs">На весь экран</button></div>
   <div id="pdf"></div>
-    <div id="aud" hidden><audio id="au" controls preload="metadata"></audio></div>
+    <div id="aud" hidden>
+    <div id="mini-bar">
+      <span id="mini-title" title="Открыть песню"></span>
+      <button type="button" id="mini-close" aria-label="Закрыть плеер">✕</button>
+    </div>
+    <audio id="au" controls preload="metadata"></audio>
+  </div>
   <div id="chords-box" hidden>
     <div class="tr-bar">
       <span class="tr-lbl">ТОНАЛЬНОСТЬ</span>
@@ -417,16 +474,28 @@ addEventListener('resize',()=>{
 
 /* ===== Аудио: mp3 → m4a → wav ===== */
 function showAudio(n,my){
-let idx=0;
-const au=$('au'),aud=$('aud');
-aud.hidden=false;
-function tryNext(){
-if(my!==tok)return;
-if(idx>=CFG.audioExt.length){aud.hidden=true;return;}
-au.src=`${CFG.audioDir}/${code(n)}.${CFG.audioExt[idx++]}`;
-}
-au.onerror=tryNext;
-tryNext();
+  const au=$('au'),aud=$('aud'),view=$('view');
+  if(aud.parentElement!==view)view.appendChild(aud);
+  aud.classList.remove('floating');
+  document.body.classList.remove('has-mini');
+  if(playingSong===n && au.src && !au.error){
+    aud.hidden=false;
+    return;
+  }
+  playingSong=n;
+  let idx=0;
+  aud.hidden=false;
+  function tryNext(){
+    if(my!==tok)return;
+    if(idx>=CFG.audioExt.length){
+      aud.hidden=true;
+      playingSong=0;
+      return;
+    }
+    au.src=`${CFG.audioDir}/${code(n)}.${CFG.audioExt[idx++]}`;
+  }
+  au.onerror=tryNext;
+  tryNext();
 }
 
 /* ===== Экран песни ===== */
@@ -445,12 +514,22 @@ function openSong(n,fromHist){
   showChords(n,my);
 }
 function closeSong(){
+  const prevSong=cur;
   cur=0;tok++;rid++;
   toggleFs(false);
   $('view').classList.remove('open');
   document.body.style.overflow='';
-  const a=$('au');a.pause();a.removeAttribute('src');a.load();
-  $('aud').hidden=true;
+  const a=$('au'),aud=$('aud');
+  if(!a.paused && a.src && prevSong){
+    playingSong=prevSong;
+    $('mini-title').textContent=title(prevSong);
+    document.body.appendChild(aud);
+    aud.hidden=false;
+    aud.classList.add('floating');
+    document.body.classList.add('has-mini');
+  }else{
+    stopAudioCompletely();
+  }
   if(pdfDoc){pdfDoc.destroy();pdfDoc=null}
   $('pdf').innerHTML='';$('chords-box').hidden=true;
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
@@ -570,6 +649,24 @@ pdfEl.addEventListener('touchmove', e => {
     applyFsZoom();
   }
 }, { passive: true });
+
+
+/* ===== Фоновое воспроизведение в меню ===== */
+let playingSong = 0;
+function stopAudioCompletely() {
+  const a = $('au'), aud = $('aud');
+  a.pause();
+  a.removeAttribute('src');
+  a.load();
+  aud.hidden = true;
+  aud.classList.remove('floating');
+  document.body.classList.remove('has-mini');
+  playingSong = 0;
+}
+$('mini-close').onclick = stopAudioCompletely;
+$('mini-title').onclick = () => {
+  if (playingSong) openSong(playingSong, false);
+};
 
 /* ===== Запуск ===== */
 (async()=>{
