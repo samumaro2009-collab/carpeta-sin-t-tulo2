@@ -894,7 +894,7 @@ $('tuner-btn').onclick=()=>{tapVib();tunerRunning?stopTuner():startTuner();};
 
 /* ===== Переключение вкладок, Новости и Настройки ===== */
 let newsLoaded=false;
-const NEWS_PAGE='https://neocatechumenaleiter.org';
+const NEWS_PAGE='https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/';
 
 function switchTab(tab){
   tapVib();
@@ -936,8 +936,8 @@ applyTheme(localStorage.getItem('kv_theme')||'light');
 
 async function loadNews(){
   const box=$('news-list');
-  const rss='https://neocatechumenaleiter.org';
-  const proxy='https://allorigins.win;
+  const rss='https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/feed/';
+  const proxy='https://'+'api.allorigins.win/get?url='+encodeURIComponent(rss);
   try{
     const r=await fetch(proxy);
     const j=await r.json();
