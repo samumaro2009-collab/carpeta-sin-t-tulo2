@@ -936,24 +936,35 @@ applyTheme(localStorage.getItem('kv_theme')||'light');
 
 async function loadNews(){
   const box=$('news-list');
-  const rss='https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/feed/';
-  const proxy='https://'+'api.allorigins.win/get?url='+encodeURIComponent(rss);
-  try{
-    const r=await fetch(proxy);
-    const j=await r.json();
-    const xml=new DOMParser().parseFromString(j.contents,'text/xml');
-    const items=Array.from(xml.querySelectorAll('item')).slice(0,12);
-    if(!items.length)throw new Error('empty');
-    box.innerHTML=items.map(it=>{
-      const t=it.querySelector('title')?.textContent||'';
-      const l=it.querySelector('link')?.textContent||NEWS_PAGE;
-      const d=it.querySelector('pubDate')?.textContent;
-      const dt=d?new Date(d).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}):'';
-      return '<a class="news-item" href="'+l+'" target="_blank" rel="noopener"><div><div class="news-item-title">'+escHtml(t)+'</div>'+(dt?'<div class="news-item-date">'+dt+'</div>':'')+'</div><span class="news-arrow">›</span></a>';
-    }).join('')+'<div class="news-footer">Подробнее на официальном сайте:<br><a href="'+NEWS_PAGE+'" target="_blank" rel="noopener">neocatechumenaleiter.org/ru</a></div>';
+  const NP='https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/';
+  const fallback=[
+    {t:'ВДМ в Сеуле 2027: открыта регистрация для групп Пути',d:'29.09.2026',l:NP},
+    {t:'Папа Лев приветствует пресвитеров Redemptoris Mater из Америки на общей аудиенции',d:'24.06.2026',l:NP},
+    {t:'Дева Мария из Лорето и «Симфония невинных» Кико Аргуэльо',d:'22.06.2026',l:NP},
+    {t:'Симфоническое произведение Кико Аргуэльо: от Лорето до Мачераты под покровом Марии',d:'15.06.2026',l:NP},
+    {t:'Процесс беатификации и канонизации Слуги Божьей Кармен Эрнандес',d:'02.06.2026',l:NP},
+    {t:'Радостная благодарность братьев Неокатехуменального Пути (60-летие Пути)',d:'01.06.2026',l:NP}
+  ];
+  const draw=(arr)=>{
+    box.innerHTML=arr.map(it=>'<a class="news-item" href="'+it.l+'" target="_blank" rel="noopener"><div><div class="news-item-title">'+escHtml(it.t)+'</div>'+(it.d?'<div class="news-item-date">'+it.d+'</div>':'')+'</div><span class="news-arrow">›</span></a>').join('')+'<div class="news-footer">Подробнее на официальном сайте:<br><a href="'+NP+'" target="_blank" rel="noopener">neocatechumenaleiter.org/ru</a></div>';
     newsLoaded=true;
+  };
+  try{
+    const ctrl=new AbortController();
+    const tid=setTimeout(()=>ctrl.abort(),4000);
+    const rss='https://'+'neocatechumenaleiter.org/ru/feed/';
+    const api='https://'+'https://rss2json.com;
+    const r=await fetch(api,{signal:ctrl.signal});
+    clearTimeout(tid);
+    const j=await r.json();
+    if(j.status!=='ok'||!j.items||!j.items.length)throw new Error('fail');
+    draw(j.items.slice(0,10).map(x=>({
+      t:x.title||'',
+      l:x.link||NP,
+      d:x.pubDate?new Date(x.pubDate.replace(' ','T')).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric'}):''
+    })));
   }catch(e){
-    box.innerHTML='<p class="msg">Откройте раздел новостей на официальном сайте:<br><br><a href="'+NEWS_PAGE+'" target="_blank" rel="noopener" style="color:#b81d1d;font-weight:700;">Перейти к новостям ›</a></p>';
+    draw(fallback);
   }
 }
 
