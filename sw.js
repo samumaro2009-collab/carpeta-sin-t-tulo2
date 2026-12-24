@@ -1,4 +1,4 @@
-const CACHE_NAME = 'khristos-voskres-v5';
+const CACHE_NAME = 'khristos-voskres-v6';
 const CORE_ASSETS = [
   '/',
   '/index.html',
