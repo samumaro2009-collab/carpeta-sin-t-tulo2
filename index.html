@@ -278,7 +278,10 @@ body.fs #fsx{display:block}
   <meta name="theme-color" content="#7a1c1c">
   <script>
     if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").then(r => r.update());
+      });
+      navigator.serviceWorker.addEventListener("controllerchange", () => window.location.reload());
     }
   </script>
 </head>
@@ -875,6 +878,7 @@ function drawDevianceArc(deg){
   const sweep=deg>0?1:0;
   arc.setAttribute('d',`M 150 25 A ${r} ${r} 0 0 ${sweep} ${x.toFixed(1)} ${y.toFixed(1)}`);
 }
+
 function updateTuner(){
   if(!tunerRunning)return;
   const buf=new Float32Array(analyser.fftSize);
@@ -935,10 +939,10 @@ function stopTuner(){
   $('tuner-note').textContent='';$('tuner-hz').textContent='';
   $('tuner-status').textContent='Тюнер выключен';
   $('tuner-status').className='tuner-status';
-  $('tuner-needle').setAttribute('transform','rotate(0 150 140)');setNeedleColor('#8e8a84');drawDevianceArc(0);$('tuner-vol').style.width='0%';
+  $('tuner-needle').setAttribute('transform','rotate(0 150 140)');
+  setNeedleColor('#8e8a84');drawDevianceArc(0);$('tuner-vol').style.width='0%';
 }
 $('tuner-btn').onclick=()=>{tapVib();tunerRunning?stopTuner():startTuner();};
-
 
 /* ===== Переключение вкладок, Новости и Настройки ===== */
 let newsLoaded=false;
@@ -1001,7 +1005,7 @@ async function loadNews(){
     const ctrl=new AbortController();
     const tid=setTimeout(()=>ctrl.abort(),4000);
     const rss='https://'+'neocatechumenaleiter.org/ru/feed/';
-    const api='https://'+'https://rss2json.com;
+    const api='https://'+'api.'+'rss2json'+'.com/v1/api.json?rss_url='+encodeURIComponent(rss);
     const r=await fetch(api,{signal:ctrl.signal});
     clearTimeout(tid);
     const j=await r.json();
@@ -1014,6 +1018,8 @@ async function loadNews(){
   }catch(e){
     draw(fallback);
   }
+}
+
 }
 
 /* ===== Запуск ===== */
