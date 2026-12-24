@@ -784,19 +784,31 @@ function playRefTone(freq,btn){
 }
 document.querySelectorAll('.tuner-note-btn').forEach(b=>b.onclick=()=>playRefTone(parseFloat(b.dataset.freq),b));
 function autoCorrelate(buf,sr){
-  let SIZE=buf.length,rms=0;
-  for(let i=0;i<SIZE;i++)rms+=buf[i]*buf[i];
-  if(Math.sqrt(rms/SIZE)<0.002)return -1;
-  let r1=0,r2=SIZE-1,th=0.2;
-  for(let i=0;i<SIZE/2;i++)if(Math.abs(buf[i])<th){r1=i;break;}
-  for(let i=1;i<SIZE/2;i++)if(Math.abs(buf[SIZE-i])<th){r2=SIZE-i;break;}
-  buf=buf.slice(r1,r2); SIZE=buf.length;
-  const c=new Array(SIZE).fill(0);
-  for(let i=0;i<SIZE;i++)for(let j=0;j<SIZE-i;j++)c[i]+=buf[j]*buf[j+i];
-  let d=0; while(c[d]>c[d+1])d++;
-  let mv=-1,mp=-1;
-  for(let i=d;i<SIZE;i++)if(c[i]>mv){mv=c[i];mp=i;}
-  return sr/mp;
+  let n=buf.length,rms=0;
+  for(let i=0;i<n;i++)rms+=buf[i]*buf[i];
+  rms=Math.sqrt(rms/n);
+  if(rms<0.003)return -1;
+  let minP=Math.floor(sr/900),maxP=Math.floor(sr/65);
+  if(maxP>=n/2)maxP=Math.floor(n/2)-1;
+  let bestP=-1,bestCorr=0;
+  const corr=new Float32Array(maxP+1);
+  for(let p=minP;p<=maxP;p++){
+    let sum=0,norm1=0,norm2=0;
+    for(let i=0;i<n-p;i++){
+      sum+=buf[i]*buf[i+p];
+      norm1+=buf[i]*buf[i];
+      norm2+=buf[i+p]*buf[i+p];
+    }
+    const denom=Math.sqrt(norm1*norm2);
+    const val=denom>0?sum/denom:0;
+    corr[p]=val;
+    if(val>bestCorr){bestCorr=val;bestP=p;}
+  }
+  if(bestCorr<0.65||bestP<=minP||bestP>=maxP)return -1;
+  const y1=corr[bestP-1],y2=corr[bestP],y3=corr[bestP+1];
+  const shift=(y3-y1)/(2*(2*y2-y1-y3));
+  const trueP=bestP+(isFinite(shift)?shift:0);
+  return sr/trueP;
 }
 function setNeedleColor(col){['tuner-nline','tuner-ncross','tuner-ncirc','tuner-arc'].forEach(id=>$(id).setAttribute('stroke',col));}
 function drawDevianceArc(deg){
@@ -829,7 +841,7 @@ async function startTuner(){
     audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended')await audioCtx.resume();
     const src=audioCtx.createMediaStreamSource(micStream);
-    analyser=audioCtx.createAnalyser(); analyser.fftSize=2048; src.connect(analyser); tunerRunning=true;
+    analyser=audioCtx.createAnalyser(); analyser.fftSize=4096; src.connect(analyser); tunerRunning=true;
     $('tuner-btn').textContent='🔇 Выключить'; $('tuner-btn').classList.add('running');
     $('tuner-status').textContent='Слушаю гитару…'; updateTuner();
   }catch(e){alert('Разрешите доступ к микрофону в браузере.');}
