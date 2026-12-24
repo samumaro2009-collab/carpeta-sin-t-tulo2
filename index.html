@@ -54,6 +54,55 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fsx{display:none;position:fixed;z-index:20;right:10px;top:calc(env(safe-area-inset-top) + 10px);background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:18px;padding:8px 14px;font-size:14px}
 body.fs .vbar,body.fs .tools,body.fs #aud{display:none}
 body.fs #fsx{display:block}
+
+  /* ===== Транспонирование аккордов ===== */
+  #view { overflow-y: auto; }
+  #pdf { flex: none; overflow: visible; }
+  body.fs #pdf { flex: 1; overflow: auto; }
+  body.fs #chords-box { display: none !important; }
+  #chords-box {
+    margin: 14px 12px 36px;
+    padding: 16px 14px;
+    background: #fcfaf5;
+    border: 1px solid #e6dfd1;
+    border-radius: 16px;
+    color: #1f1f1f;
+  }
+  .tr-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #e6dfd1;
+    flex-wrap: wrap;
+  }
+  .tr-lbl { font-size: 13px; font-weight: 700; letter-spacing: .05em; color: #555; }
+  .tr-orig {
+    background: none; border: none; color: #333;
+    text-decoration: underline; font-size: 14px; cursor: pointer; padding: 4px 6px;
+  }
+  .tr-ctrls { display: flex; align-items: center; gap: 12px; }
+  .tr-btn {
+    width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid #d5cec0; background: #fff;
+    font-size: 20px; line-height: 1; cursor: pointer; color: #222;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tr-btn:active { background: #eee8dc; }
+  .tr-key { text-align: center; min-width: 54px; }
+  .tr-key-main { font-size: 17px; font-weight: 700; color: #b81d1d; line-height: 1.1; }
+  .tr-key-step { font-size: 12px; color: #b81d1d; margin-top: 2px; }
+  .tr-note {
+    text-align: center; font-style: italic; font-size: 12.5px;
+    color: #777; margin: 12px 0 14px; line-height: 1.35;
+  }
+  .tr-body {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px; line-height: 1.5; white-space: pre-wrap;
+    overflow-x: auto; margin: 0; color: #1a1a1a;
+  }
+  .ch { color: #b81d1d; font-weight: 700; }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -89,7 +138,23 @@ body.fs #fsx{display:block}
   </div>
   <div class="tools"><button class="fs-btn" id="fs">На весь экран</button></div>
   <div id="pdf"></div>
-  <div id="aud" hidden><audio id="au" controls preload="metadata"></audio></div>
+    <div id="aud" hidden><audio id="au" controls preload="metadata"></audio></div>
+  <div id="chords-box" hidden>
+    <div class="tr-bar">
+      <span class="tr-lbl">ТОНАЛЬНОСТЬ</span>
+      <button type="button" class="tr-orig" id="tr-orig">Оригинал</button>
+      <div class="tr-ctrls">
+        <button type="button" class="tr-btn" id="tr-minus" aria-label="Понизить тон">−</button>
+        <div class="tr-key">
+          <div class="tr-key-main" id="tr-cur">—</div>
+          <div class="tr-key-step" id="tr-step"></div>
+        </div>
+        <button type="button" class="tr-btn" id="tr-plus" aria-label="Повысить тон">+</button>
+      </div>
+    </div>
+    <p class="tr-note">Текст и аккорды могут содержать небольшие неточности по сравнению с изображением.</p>
+    <pre class="tr-body" id="tr-body"></pre>
+  </div>
 </section>
 <button id="fsx">✕ Свернуть</button>
 
@@ -330,6 +395,7 @@ function openSong(n,fromHist){
   if(!fromHist)history.pushState({n},'','#'+n);
   showPdf(n,my);
   showAudio(n,my);
+  showChords(n,my);
 }
 function closeSong(){
   cur=0;tok++;rid++;
@@ -339,7 +405,7 @@ function closeSong(){
   const a=$('au');a.pause();a.removeAttribute('src');a.load();
   $('aud').hidden=true;
   if(pdfDoc){pdfDoc.destroy();pdfDoc=null}
-  $('pdf').innerHTML='';
+  $('pdf').innerHTML='';$('chords-box').hidden=true;
   if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 }
 function toggleFs(on){
@@ -356,6 +422,68 @@ window.onpopstate=e=>{const n=e.state&&e.state.n;n?openSong(n,true):cur&&closeSo
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&cur)document.body.classList.contains('fs')?toggleFs(false):$('back').click();
 });
+
+
+/* ===== Текст и транспонирование аккордов ===== */
+let lyricsData=null,semi=0,rawSongTxt="";
+const NOTES_SHARP=["До","До#","Ре","Ре#","Ми","Фа","Фа#","Соль","Соль#","Ля","Ля#","Си"];
+const NOTES_FLAT=["До","Реb","Ре","Миb","Ми","Фа","Сольb","Соль","Ляb","Ля","Сиb","Си"];
+const NOTE_MAP={"до":0,"до#":1,"реb":1,"ре":2,"ре#":3,"миb":3,"ми":4,"фа":5,"фа#":6,"сольb":6,"соль":7,"соль#":8,"ляb":8,"ля":9,"ля#":10,"сиb":10,"си":11};
+const CHORD_RE=/(^|[\s(\[\/])([Дд][Оо]|[Рр][Ее]|[МмMm][Ии]|[Фф][АаAa]|[СсCc][ОоOo][Лл][Ьь]|[Лл][Яя]|[СсCc][Ии])([#♯b♭]?)(?:\s*(-))?((?:m|maj|min|dim|aug|sus|add)?[0-9+\-]*)(?=$|[\s)\]\/,.;:!?])/g;
+
+function normNote(s){
+  return s.toLowerCase().replace(/m/g,"м").replace(/a/g,"а").replace(/c/g,"с").replace(/o/g,"о").replace(/♯/g,"#").replace(/♭/g,"b");
+}
+function shiftChord(note,acc,dash,rest,steps){
+  const idx=NOTE_MAP[normNote(note+acc)];
+  if(idx===undefined)return note+acc+(dash?" "+dash:"")+rest;
+  const nIdx=(idx+steps%12+12)%12;
+  const useFlat=acc==="b"||acc==="♭"||steps<0;
+  const newBase=(useFlat?NOTES_FLAT:NOTES_SHARP)[nIdx];
+  return newBase+(dash?" -":"")+rest;
+}
+function escHtml(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function renderChords(){
+  const box=$("chords-box");
+  if(!rawSongTxt){box.hidden=true;return;}
+  box.hidden=false;
+  let firstChord="—";
+  const lines=rawSongTxt.split("\n");
+  const out=lines.map(line=>{
+    let last=0,res="",m;
+    CHORD_RE.lastIndex=0;
+    while((m=CHORD_RE.exec(line))!==null){
+      res+=escHtml(line.slice(last,m.index+m[1].length));
+      const shifted=shiftChord(m[2],m[3]||"",m[4]||"",m[5]||"",semi);
+      if(firstChord==="—")firstChord=shifted;
+      res+='<span class="ch">'+escHtml(shifted)+'</span>';
+      last=m.index+m[0].length;
+    }
+    res+=escHtml(line.slice(last));
+    return res;
+  });
+  $("tr-body").innerHTML=out.join("\n");
+  $("tr-cur").textContent=firstChord;
+  $("tr-step").textContent=semi===0?"":(semi>0?"+"+semi:""+semi);
+}
+async function loadLyrics(){
+  if(lyricsData)return lyricsData;
+  try{
+    const r=await fetch("cantos_texto.json");
+    if(r.ok)lyricsData=await r.json();
+  }catch(e){}
+  return lyricsData;
+}
+async function showChords(n,my){
+  semi=0;rawSongTxt="";$("chords-box").hidden=true;
+  const data=await loadLyrics();
+  if(my!==tok||!data)return;
+  rawSongTxt=data[code(n)]||"";
+  renderChords();
+}
+$("tr-minus").onclick=()=>{semi--;renderChords();};
+$("tr-plus").onclick=()=>{semi++;renderChords();};
+$("tr-orig").onclick=()=>{semi=0;renderChords();};
 
 /* ===== Запуск ===== */
 (async()=>{

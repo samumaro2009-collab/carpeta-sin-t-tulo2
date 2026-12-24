@@ -2,7 +2,7 @@ const CACHE_NAME = 'khristos-voskres-v1';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/titulos.txt',
+  '/titulos.txt', '/cantos_texto.json',
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png'
