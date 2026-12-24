@@ -768,91 +768,165 @@ function switchTab(tab) {
 document.querySelectorAll('.bnav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
 
-let audioCtx=null,micStream=null,analyser=null,tunerRaf=0,tunerRunning=false;
+/* ===== Paso 2: Гитарный тюнер (исправленный) ===== */
+let audioCtx=null,micStream=null,analyser=null,tunerRaf=0,tunerRunning=false,smoothDeg=0;
 const NOTE_NAMES_RU=['До','До#','Ре','Ре#','Ми','Фа','Фа#','Соль','Соль#','Ля','Ля#','Си'];
+
 function playRefTone(freq,btn){
   document.querySelectorAll('.tuner-note-btn').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active'); setTimeout(()=>btn.classList.remove('active'),1100);
-  const ctx=audioCtx||new(window.AudioContext||window.webkitAudioContext)(); audioCtx=ctx;
-  if(ctx.state==='suspended')ctx.resume();
-  const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type='triangle'; osc.frequency.value=freq;
-  gain.gain.setValueAtTime(0.001,ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.35,ctx.currentTime+0.04);
-  gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+1.2);
-  osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+1.25);
+  btn.classList.add('active');
+  setTimeout(()=>btn.classList.remove('active'),1100);
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!audioCtx)audioCtx=new Ctx();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type='triangle';osc.frequency.value=freq;
+  gain.gain.setValueAtTime(0.001,audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.35,audioCtx.currentTime+0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+1.2);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start();osc.stop(audioCtx.currentTime+1.25);
 }
 document.querySelectorAll('.tuner-note-btn').forEach(b=>b.onclick=()=>playRefTone(parseFloat(b.dataset.freq),b));
-function autoCorrelate(buf,sr){
-  let n=buf.length,rms=0;
-  for(let i=0;i<n;i++)rms+=buf[i]*buf[i];
-  rms=Math.sqrt(rms/n);
-  if(rms<0.003)return -1;
-  let minP=Math.floor(sr/900),maxP=Math.floor(sr/65);
-  if(maxP>=n/2)maxP=Math.floor(n/2)-1;
-  let bestP=-1,bestCorr=0;
-  const corr=new Float32Array(maxP+1);
-  for(let p=minP;p<=maxP;p++){
-    let sum=0,norm1=0,norm2=0;
-    for(let i=0;i<n-p;i++){
-      sum+=buf[i]*buf[i+p];
-      norm1+=buf[i]*buf[i];
-      norm2+=buf[i+p]*buf[i+p];
+
+function detectPitch(buf,sr){
+  const N=buf.length;
+  let rms=0;
+  for(let i=0;i<N;i++)rms+=buf[i]*buf[i];
+  rms=Math.sqrt(rms/N);
+  if(rms<0.0015)return -1;
+
+  // Autocorrelación NSDF (McLeod Pitch Method) ideal para guitarra
+  const minLag=Math.floor(sr/1000);
+  const maxLag=Math.min(Math.floor(N/2),Math.floor(sr/65));
+  let bestLag=-1,bestVal=0;
+  const nsdf=new Float32Array(maxLag+1);
+
+  for(let lag=minLag;lag<=maxLag;lag++){
+    let acf=0,m=0;
+    for(let i=0;i<N-lag;i++){
+      const x1=buf[i],x2=buf[i+lag];
+      acf+=x1*x2;
+      m+=x1*x1+x2*x2;
     }
-    const denom=Math.sqrt(norm1*norm2);
-    const val=denom>0?sum/denom:0;
-    corr[p]=val;
-    if(val>bestCorr){bestCorr=val;bestP=p;}
+    const v=m>0?(2*acf)/m:0;
+    nsdf[lag]=v;
   }
-  if(bestCorr<0.65||bestP<=minP||bestP>=maxP)return -1;
-  const y1=corr[bestP-1],y2=corr[bestP],y3=corr[bestP+1];
-  const shift=(y3-y1)/(2*(2*y2-y1-y3));
-  const trueP=bestP+(isFinite(shift)?shift:0);
-  return sr/trueP;
+
+  // Buscar el primer pico significativo (evita errores de octava en guitarra)
+  let inPos=false,curMax=-1,curLag=-1;
+  const peaks=[];
+  for(let lag=minLag;lag<=maxLag;lag++){
+    if(nsdf[lag]>0){
+      inPos=true;
+      if(nsdf[lag]>curMax){curMax=nsdf[lag];curLag=lag;}
+    }else if(inPos){
+      if(curMax>0.45)peaks.push({lag:curLag,val:curMax});
+      inPos=false;curMax=-1;curLag=-1;
+    }
+  }
+  if(!peaks.length)return -1;
+  const threshold=Math.max(...peaks.map(p=>p.val))*0.82;
+  const chosen=peaks.find(p=>p.val>=threshold)||peaks[0];
+  bestLag=chosen.lag;
+
+  if(bestLag>minLag && bestLag<maxLag){
+    const y1=nsdf[bestLag-1],y2=nsdf[bestLag],y3=nsdf[bestLag+1];
+    const d=2*(2*y2-y1-y3);
+    if(d!==0)bestLag+=(y3-y1)/d;
+  }
+  return sr/bestLag;
 }
-function setNeedleColor(col){['tuner-nline','tuner-ncross','tuner-ncirc','tuner-arc'].forEach(id=>$(id).setAttribute('stroke',col));}
+
+function setNeedleColor(col){
+  ['tuner-nline','tuner-ncross','tuner-ncirc','tuner-arc'].forEach(id=>{
+    const el=$(id);if(el)el.setAttribute('stroke',col);
+  });
+}
+
 function drawDevianceArc(deg){
-  const arc=$('tuner-arc'); if(Math.abs(deg)<2){arc.setAttribute('d','');return;}
+  const arc=$('tuner-arc');if(!arc)return;
+  if(Math.abs(deg)<2){arc.setAttribute('d','');return;}
   const r=115,rad=deg*Math.PI/180,x=150+r*Math.sin(rad),y=140-r*Math.cos(rad);
   arc.setAttribute('d','M 150 25 A '+r+' '+r+' 0 0 '+(deg>0?1:0)+' '+x.toFixed(1)+' '+y.toFixed(1));
 }
+
 function updateTuner(){
   if(!tunerRunning)return;
-  const buf=new Float32Array(analyser.fftSize); analyser.getFloatTimeDomainData(buf);
-  let rms=0; for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];
-  $('tuner-vol').style.width=Math.min(100,Math.round(Math.sqrt(rms/buf.length)*1800))+'%';
-  const freq=autoCorrelate(buf,audioCtx.sampleRate);
-  if(freq>60&&freq<1000){
-    const nn=12*(Math.log(freq/440)/Math.log(2))+69,rd=Math.round(nn),ct=Math.floor((nn-rd)*100);
-    const raw=NOTE_NAMES_RU[(rd%12+12)%12],hs=raw.endsWith('#'),base=hs?raw.slice(0,-1):raw,oct=Math.floor(rd/12)-1;
+  const buf=new Float32Array(analyser.fftSize);
+  analyser.getFloatTimeDomainData(buf);
+  let rms=0;for(let i=0;i<buf.length;i++)rms+=buf[i]*buf[i];
+  const volEl=$('tuner-vol');
+  if(volEl)volEl.style.width=Math.min(100,Math.round(Math.sqrt(rms/buf.length)*2200))+'%';
+
+  const freq=detectPitch(buf,audioCtx.sampleRate);
+  if(freq>65&&freq<950){
+    const nn=12*(Math.log(freq/440)/Math.log(2))+69;
+    const rd=Math.round(nn);
+    const ct=Math.floor((nn-rd)*100);
+    const raw=NOTE_NAMES_RU[(rd%12+12)%12];
+    const hs=raw.endsWith('#');
+    const base=hs?raw.slice(0,-1):raw;
+    const oct=Math.floor(rd/12)-1;
     $('tuner-note').innerHTML=base+(hs?O+'span class="t-acc"'+C+'#'+O+'/span'+C:'')+O+'span class="t-oct"'+C+oct+O+'/span'+C;
     $('tuner-hz').textContent=freq.toFixed(1)+' Гц   '+(ct>0?'+'+ct:ct)+' ¢';
-    const deg=Math.max(-45,Math.min(45,ct*0.9));
-    $('tuner-needle').setAttribute('transform','rotate('+deg+' 150 140)'); drawDevianceArc(deg);
-    if(Math.abs(ct)<=5){setNeedleColor('#34a853');$('tuner-status').textContent='Настроено';$('tuner-status').className='tuner-status ok';}
-    else if(Math.abs(ct)<=15){setNeedleColor('#e6a119');$('tuner-status').textContent=ct<0?'Подтяните':'Ослабьте';$('tuner-status').className='tuner-status warn';}
-    else{setNeedleColor('#d94136');$('tuner-status').textContent=ct<0?'Подтяните':'Ослабьте';$('tuner-status').className='tuner-status off';}
+    const targetDeg=Math.max(-45,Math.min(45,ct*0.9));
+    smoothDeg=smoothDeg*0.65+targetDeg*0.35;
+    $('tuner-needle').setAttribute('transform','rotate('+smoothDeg.toFixed(1)+' 150 140)');
+    drawDevianceArc(smoothDeg);
+    if(Math.abs(ct)<=5){
+      setNeedleColor('#34a853');
+      $('tuner-status').textContent='Настроено';
+      $('tuner-status').className='tuner-status ok';
+    }else if(Math.abs(ct)<=15){
+      setNeedleColor('#e6a119');
+      $('tuner-status').textContent=ct<0?'Подтяните':'Ослабьте';
+      $('tuner-status').className='tuner-status warn';
+    }else{
+      setNeedleColor('#d94136');
+      $('tuner-status').textContent=ct<0?'Подтяните':'Ослабьте';
+      $('tuner-status').className='tuner-status off';
+    }
   }
   tunerRaf=requestAnimationFrame(updateTuner);
 }
+
 async function startTuner(){
   try{
-    micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+      alert('Ваш браузер не поддерживает доступ к микрофону по этой ссылке.');return;
+    }
+    micStream=await navigator.mediaDevices.getUserMedia({
+      audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}
+    });
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!audioCtx)audioCtx=new Ctx();
     if(audioCtx.state==='suspended')await audioCtx.resume();
     const src=audioCtx.createMediaStreamSource(micStream);
-    analyser=audioCtx.createAnalyser(); analyser.fftSize=4096; src.connect(analyser); tunerRunning=true;
-    $('tuner-btn').textContent='🔇 Выключить'; $('tuner-btn').classList.add('running');
-    $('tuner-status').textContent='Слушаю гитару…'; updateTuner();
-  }catch(e){alert('Разрешите доступ к микрофону в браузере.');}
+    analyser=audioCtx.createAnalyser();
+    analyser.fftSize=4096;
+    src.connect(analyser);
+    tunerRunning=true;smoothDeg=0;
+    $('tuner-btn').textContent='🔇 Выключить';
+    $('tuner-btn').classList.add('running');
+    $('tuner-status').textContent='Слушаю гитару…';
+    updateTuner();
+  }catch(e){
+    alert('Разрешите доступ к микрофону в настройках браузера.');
+  }
 }
+
 function stopTuner(){
-  tunerRunning=false; cancelAnimationFrame(tunerRaf);
+  tunerRunning=false;cancelAnimationFrame(tunerRaf);
   if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
-  $('tuner-btn').textContent='🎤 Включить'; $('tuner-btn').classList.remove('running');
-  $('tuner-note').textContent=''; $('tuner-hz').textContent='';
-  $('tuner-status').textContent='Тюнер выключен'; $('tuner-status').className='tuner-status';
-  $('tuner-needle').setAttribute('transform','rotate(0 150 140)'); setNeedleColor('#8e8a84'); drawDevianceArc(0); $('tuner-vol').style.width='0%';
+  $('tuner-btn').textContent='🎤 Включить';
+  $('tuner-btn').classList.remove('running');
+  $('tuner-note').textContent='';$('tuner-hz').textContent='';
+  $('tuner-status').textContent='Тюнер выключен';
+  $('tuner-status').className='tuner-status';
+  $('tuner-needle').setAttribute('transform','rotate(0 150 140)');
+  setNeedleColor('#8e8a84');drawDevianceArc(0);
+  const volEl=$('tuner-vol');if(volEl)volEl.style.width='0%';
 }
 $('tuner-btn').onclick=()=>tunerRunning?stopTuner():startTuner();
 
