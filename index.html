@@ -371,6 +371,7 @@ body.fs #fsx{display:block}
 <section id="tab-news" class="tab-page">
   <h2 class="tab-title">Новости</h2>
   <div id="news-list" class="news-list"><p class="msg">Раздел «Новости» готов к подключению.</p></div>
+  <div class="news-photos"><a href="https://neocatechumenaleiter.org/ru/" target="_blank" rel="noopener"><img src="img_virgen.webp" alt="Дева Пути"></a><a href="https://carmenhernandez.org/ru/" target="_blank" rel="noopener"><img src="img_carmen.jpg" alt="Кармен Эрнандес"></a></div>
 </section>
 
 <section id="tab-settings" class="tab-page">
@@ -992,7 +993,7 @@ async function loadNews(){
     {t:'Радостная благодарность братьев Неокатехуменального Пути (60-летие Пути)',d:'01.06.2026',l:'https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/'+'%d1%80%d0%b0%d0%b4%d0%be%d1%81%d1%82%d0%bd%d0%b0%d1%8f-%d0%b1%d0%bb%d0%b0%d0%b3%d0%be%d0%b4%d0%b0%d1%80%d0%bd%d0%be%d1%81%d1%82%d1%8c-%d0%b1%d1%80%d0%b0%d1%82%d1%8c%d0%b5%d0%b2-%d0%bd%d0%b5%d0%be/'}
   ];
   const draw=(arr)=>{
-    box.innerHTML=arr.map(it=>'<a class="news-item" href="'+it.l+'" target="_blank" rel="noopener"><div><div class="news-item-title">'+escHtml(it.t)+'</div>'+(it.d?'<div class="news-item-date">'+it.d+'</div>':'')+'</div><span class="news-arrow">›</span></a>').join('')+'<div class="news-footer">Подробнее на официальном сайте:<br><a href="'+NP+'" target="_blank" rel="noopener">neocatechumenaleiter.org/ru</a></div><div class="news-photos"><a href="'+NP+'" target="_blank" rel="noopener"><img src="img_virgen.webp" alt="Дева Пути"></a><a href="https://'+'carmenhernandez.org/ru/" target="_blank" rel="noopener"><img src="img_carmen.jpg" alt="Кармен Эрнандес"></a></div>';
+    box.innerHTML=arr.map(it=>'<a class="news-item" href="'+it.l+'" target="_blank" rel="noopener"><div><div class="news-item-title">'+escHtml(it.t)+'</div>'+(it.d?'<div class="news-item-date">'+it.d+'</div>':'')+'</div><span class="news-arrow">›</span></a>').join('')+'<div class="news-footer">Подробнее на официальном сайте:<br><a href="'+NP+'" target="_blank" rel="noopener">neocatechumenaleiter.org/ru</a></div>';
     newsLoaded=true;
   };
   try{
