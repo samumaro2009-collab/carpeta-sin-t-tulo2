@@ -253,6 +253,33 @@ body.fs #fsx{display:block}
   .news-arrow { color:#999; font-size:20px; flex-shrink:0; }
   .news-footer { text-align:center; margin-top:22px; font-size:14px; color:#666; }
   .news-footer a { color:#b81d1d; font-weight:600; text-decoration:none; }
+
+  /* ===== Paso 3B: Настройки y Tema oscuro ===== */
+  body.theme-dark, body.theme-dark main, body.theme-dark .tab-page, body.theme-dark #view {
+    background: #141414 !important; color: #f2efe9 !important;
+  }
+  body.theme-dark .set-card, body.theme-dark .news-item, body.theme-dark .tuner-note-btn {
+    background: #22211f !important; border-color: #33312d !important; color: #f2efe9 !important;
+  }
+  body.theme-dark #bottom-nav {
+    background: rgba(28, 28, 28, 0.95) !important; border-color: #383838 !important;
+  }
+  .set-card { background:#fcfaf5; border:1px solid #e6dfd3; border-radius:16px; padding:14px 16px; margin-bottom:14px; }
+  .set-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 0; }
+  .set-row + .set-row { border-top:1px solid #ebe4d8; margin-top:8px; padding-top:14px; }
+  .set-info { flex:1; }
+  .set-lbl { font-size:16px; font-weight:600; }
+  .set-desc { font-size:12.5px; color:#777; margin-top:2px; line-height:1.35; }
+  .switch { position:relative; display:inline-block; width:48px; height:28px; flex-shrink:0; }
+  .switch input { opacity:0; width:0; height:0; }
+  .slider { position:absolute; cursor:pointer; inset:0; background:#ccc; border-radius:28px; transition:.2s; }
+  .slider:before { content:""; position:absolute; height:22px; width:22px; left:3px; bottom:3px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch input:checked + .slider { background:#b81d1d; }
+  .switch input:checked + .slider:before { transform:translateX(20px); }
+  .theme-seg { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .theme-opt { padding:12px 6px; border-radius:12px; border:1px solid #ded8cc; background:#f4f1ea; text-align:center; font-size:13px; font-weight:600; cursor:pointer; color:#333; }
+  .theme-opt.active { background:#fff; border-color:#b81d1d; color:#b81d1d; box-shadow:0 2px 8px rgba(184,29,29,.12); }
+  .clear-btn { background:#efece6; border:1px solid #dcd6ca; border-radius:10px; padding:8px 12px; font-size:13px; font-weight:600; color:#444; cursor:pointer; }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -321,7 +348,40 @@ body.fs #fsx{display:block}
 
 <section id="tab-settings" class="tab-page">
   <h2 class="tab-title">Настройки</h2>
-  <div id="settings-root"><p class="msg">Раздел «Настройки» готов к подключению.</p></div>
+  <div id="settings-root">
+  <div class="set-card">
+    <div class="set-row">
+      <div class="set-info"><div class="set-lbl">Вибрация в приложении</div><div class="set-desc">Лёгкий отклик при нажатии кнопок</div></div>
+      <label class="switch"><input type="checkbox" id="set-vib" checked><span class="slider"></span></label>
+    </div>
+    <div class="set-row">
+      <div class="set-info"><div class="set-lbl">Не выключать экран</div><div class="set-desc">Чтобы экран не гас во время просмотра песен</div></div>
+      <label class="switch"><input type="checkbox" id="set-wake" checked><span class="slider"></span></label>
+    </div>
+  </div>
+  <div class="set-card">
+    <div class="set-row">
+      <div class="set-info"><div class="set-lbl">Сохранённые песни (офлайн)</div><div class="set-desc">Автоматическое сохранение для работы без интернета</div></div>
+      <button type="button" class="clear-btn" id="set-clear">Очистить</button>
+    </div>
+  </div>
+  <div class="set-card">
+    <div class="set-row" id="set-go-tuner" style="cursor:pointer;">
+      <div class="set-lbl">🎵 Тюнер для гитары</div><span class="news-arrow">›</span>
+    </div>
+    <div class="set-row">
+      <div class="set-info"><div class="set-lbl">ℹ️ О приложении</div><div class="set-desc">Христос Воскрес — Песни Неокатехуменального Пути (khristosvoskres.ru)</div></div>
+    </div>
+  </div>
+  <div class="set-card">
+    <div class="set-lbl">Тема оформления</div>
+    <div class="theme-seg">
+      <button type="button" class="theme-opt" data-theme="system">Системная</button>
+      <button type="button" class="theme-opt" data-theme="light">Светлая</button>
+      <button type="button" class="theme-opt" data-theme="dark">Тёмная</button>
+    </div>
+  </div>
+</div>
 </section>
 
 <nav id="bottom-nav" aria-label="Навигация">
@@ -926,6 +986,33 @@ async function loadNews(){
     draw(fallback);
   }
 }
+
+
+/* ===== Paso 3B: Логика настроек ===== */
+function tapVib(){if(localStorage.getItem('kv_vib')!=='0'&&navigator.vibrate)navigator.vibrate(12);}
+$('set-go-tuner').onclick=()=>{tapVib();switchTab('tuner');};
+const vibEl=$('set-vib'),wakeEl=$('set-wake');
+vibEl.checked=localStorage.getItem('kv_vib')!=='0';
+wakeEl.checked=localStorage.getItem('kv_wake')!=='0';
+vibEl.onchange=()=>{localStorage.setItem('kv_vib',vibEl.checked?'1':'0');tapVib();};
+wakeEl.onchange=()=>{
+  localStorage.setItem('kv_wake',wakeEl.checked?'1':'0');tapVib();
+  if(wakeEl.checked && typeof requestWakeLock==='function')requestWakeLock();
+  else if(typeof wakeLock!=='undefined' && wakeLock){wakeLock.release().catch(()=>{});wakeLock=null;}
+};
+$('set-clear').onclick=async()=>{
+  tapVib();
+  if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}
+  alert('Кэш успешно очищен.');
+};
+function applyTheme(t){
+  localStorage.setItem('kv_theme',t);
+  document.querySelectorAll('.theme-opt').forEach(b=>b.classList.toggle('active',b.dataset.theme===t));
+  const dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  document.body.classList.toggle('theme-dark',dark);
+}
+document.querySelectorAll('.theme-opt').forEach(b=>b.onclick=()=>{tapVib();applyTheme(b.dataset.theme);});
+applyTheme(localStorage.getItem('kv_theme')||'light');
 
 /* ===== Запуск ===== */
 (async()=>{
