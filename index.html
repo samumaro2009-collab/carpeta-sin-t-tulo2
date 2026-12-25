@@ -957,12 +957,12 @@ async function loadNews(){
   const box=$('news-list');
   const NP='https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/';
   const fallback=[
-    {t:'ВДМ в Сеуле 2027: открыта регистрация для групп Пути',d:'29.09.2026',l:NP},
-    {t:'Папа Лев приветствует пресвитеров Redemptoris Mater из Америки на общей аудиенции',d:'24.06.2026',l:NP},
-    {t:'Дева Мария из Лорето и «Симфония невинных» Кико Аргуэльо',d:'22.06.2026',l:NP},
-    {t:'Симфоническое произведение Кико Аргуэльо: от Лорето до Мачераты под покровом Марии',d:'15.06.2026',l:NP},
-    {t:'Процесс беатификации и канонизации Слуги Божьей Кармен Эрнандес',d:'02.06.2026',l:NP},
-    {t:'Радостная благодарность братьев Неокатехуменального Пути (60-летие Пути)',d:'01.06.2026',l:NP}
+    {t:'ВДМ в Сеуле 2027: открыта регистрация для групп Пути',d:'29.09.2026',l:'https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/'+'%d0%b2%d0%b4%d0%bc-%d0%b2-%d1%81%d0%b5%d1%83%d0%bb%d0%b5-2027-%d0%be%d1%82%d0%ba%d1%80%d1%8b%d1%82%d0%b0-%d1%80%d0%b5%d0%b3%d0%b8%d1%81%d1%82%d1%80%d0%b0%d1%86%d0%b8%d1%8f-%d0%b4%d0%bb%d1%8f-%d0%b3/'},
+    {t:'Папа Лев приветствует пресвитеров Redemptoris Mater из Америки на общей аудиенции',d:'24.06.2026',l:'https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/'+'%d0%bf%d0%b0%d0%bf%d0%b0-%d0%bb%d0%b5%d0%b2-%d0%bf%d1%80%d0%b8%d0%b2%d0%b5%d1%82%d1%81%d1%82%d0%b2%d1%83%d0%b5%d1%82-%d0%bf%d1%80%d0%b5%d1%81%d0%b2%d0%b8%d1%82%d0%b5%d1%80%d0%be%d0%b2-redemptoris-mate/'},
+    {t:'Дева Мария из Лорето и «Симфония невинных» Кико Аргуэльо',d:'22.06.2026',l:'https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/'+'%d0%b4%d0%b5%d0%b2%d0%b0-%d0%bc%d0%b0%d1%80%d0%b8%d1%8f-%d0%b8%d0%b7-%d0%bb%d0%be%d1%80%d0%b5%d1%82%d0%be-%d0%b8-%d1%81%d0%b8%d0%bc%d1%84%d0%be%d0%bd%d0%b8%d1%8f-%d0%bd%d0%b5%d0%b2%d0%b8%d0%bd/'},
+    {t:'Симфоническое произведение Кико Аргуэльо: от Лорето до Мачераты под покровом Марии',d:'15.06.2026',l:'https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/'+'%d1%81%d0%b8%d0%bc%d1%84%d0%be%d0%bd%d0%b8%d1%87%d0%b5%d1%81%d0%ba%d0%be%d0%b5-%d0%bf%d1%80%d0%be%d0%b8%d0%b7%d0%b2%d0%b5%d0%b4%d0%b5%d0%bd%d0%b8%d0%b5-%d0%ba%d0%b8%d0%ba%d0%be-%d0%b0%d1%80%d0%b3-2/'},
+    {t:'Процесс беатификации и канонизации Слуги Божьей Кармен Эрнандес',d:'02.06.2026',l:'https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/'+'%d0%bf%d1%80%d0%be%d1%86%d0%b5%d1%81%d1%81-%d0%b1%d0%b5%d0%b0%d1%82%d0%b8%d1%84%d0%b8%d0%ba%d0%b0%d1%86%d0%b8%d0%b8-%d0%b8-%d0%ba%d0%b0%d0%bd%d0%be%d0%bd%d0%b8%d0%b7%d0%b0%d1%86%d0%b8%d0%b8-%d1%81/'},
+    {t:'Радостная благодарность братьев Неокатехуменального Пути (60-летие Пути)',d:'01.06.2026',l:'https://'+'neocatechumenaleiter.org/ru/%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8/'+'%d1%80%d0%b0%d0%b4%d0%be%d1%81%d1%82%d0%bd%d0%b0%d1%8f-%d0%b1%d0%bb%d0%b0%d0%b3%d0%be%d0%b4%d0%b0%d1%80%d0%bd%d0%be%d1%81%d1%82%d1%8c-%d0%b1%d1%80%d0%b0%d1%82%d1%8c%d0%b5%d0%b2-%d0%bd%d0%b5%d0%be/'}
   ];
   const draw=(arr)=>{
     box.innerHTML=arr.map(it=>'<a class="news-item" href="'+it.l+'" target="_blank" rel="noopener"><div><div class="news-item-title">'+escHtml(it.t)+'</div>'+(it.d?'<div class="news-item-date">'+it.d+'</div>':'')+'</div><span class="news-arrow">›</span></a>').join('')+'<div class="news-footer">Подробнее на официальном сайте:<br><a href="'+NP+'" target="_blank" rel="noopener">neocatechumenaleiter.org/ru</a></div>';
