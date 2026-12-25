@@ -1,11 +1,11 @@
-const CACHE_NAME = 'khristos-voskres-v18';
+const CACHE_NAME = 'khristos-voskres-v19';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/titulos.txt', '/cantos_texto.json',
   '/manifest.json',
   '/icon-192.png',
-  '/icon-512.png'
+  '/icon-512.png', '/img_virgen.webp', '/img_carmen.jpg'
 ];
 
 self.addEventListener('install', (event) => {
