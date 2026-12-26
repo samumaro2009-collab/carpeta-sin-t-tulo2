@@ -402,6 +402,36 @@ body.fs #fsx{display:block}
     margin: 12px auto 14px !important;
     padding: 0 8px !important;
   }
+
+  /* ===== Hoja inferior para Nueva Lista ===== */
+  #new-list-sheet {
+    position: fixed; inset: 0; z-index: 9600;
+    background: rgba(0, 0, 0, 0.42);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  #new-list-sheet[hidden] { display: none !important; }
+  .nls-box {
+    width: 100%; max-width: 680px;
+    background: var(--bg, #ffffff); color: var(--text, #1c1c1c);
+    border-radius: 24px 24px 0 0; padding: 12px 18px 28px;
+    box-shadow: 0 -8px 30px rgba(0,0,0,0.18); box-sizing: border-box;
+  }
+  .nls-handle { width: 40px; height: 4px; border-radius: 4px; background: #d0ccc4; margin: 0 auto 16px; }
+  .nls-title { font-size: 20px; font-weight: 700; margin: 0 0 14px; }
+  .nls-inp {
+    width: 100%; padding: 14px 16px; border-radius: 14px;
+    border: 1.5px solid #dcd6ca; font-size: 16px;
+    box-sizing: border-box; margin-bottom: 16px;
+    background: var(--card, #fcfaf5); color: var(--text, #1c1c1c);
+  }
+  .nls-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .nls-cancel { padding: 14px; border-radius: 14px; border: none; background: #efece6; color: #333; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .nls-save { padding: 14px; border-radius: 14px; border: none; background: #b81d1d; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .custom-list-card {
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    background:#fcfaf5; border:1px solid #e6dfd3; border-radius:16px;
+    padding:14px 16px; margin-bottom:12px; cursor:pointer;
+  }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -1412,5 +1442,86 @@ $('list-add-q').oninput = () => {
     });
     window.addEventListener("load", requestWakeLock);
   </script>
+<div id="new-list-sheet" hidden>
+  <div class="nls-box">
+    <div class="nls-handle"></div>
+    <h3 class="nls-title">Новый список</h3>
+    <input type="text" id="nls-inp" class="nls-inp" placeholder="Название списка">
+    <div class="nls-btns">
+      <button type="button" id="nls-cancel" class="nls-cancel">Отмена</button>
+      <button type="button" id="nls-save" class="nls-save">Создать</button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  function cntRu(n){
+    const m10=n%10,m100=n%100;
+    if(m10===1&&m100!==11)return n+' песня';
+    if(m10>=2&&m10<=4&&(m100<12||m100>14))return n+' песни';
+    return n+' песен';
+  }
+  function readStore(){
+    try{
+      const d=JSON.parse(localStorage.getItem('kv_lists')||'{}');
+      if(!Array.isArray(d.fav))d.fav=[];
+      if(!Array.isArray(d.custom))d.custom=[];
+      return d;
+    }catch(e){return{fav:[],custom:[]};}
+  }
+  function redrawCustom(){
+    const d=readStore();
+    const fc=document.getElementById('fav-count-lbl');
+    if(fc)fc.textContent=cntRu(d.fav.length);
+    const wrap=document.getElementById('custom-lists-wrap');
+    if(!wrap)return;
+    if(!d.custom.length){
+      wrap.innerHTML='<div class="empty-lists-msg">У вас пока нет списков</div>';
+      return;
+    }
+    wrap.innerHTML='';
+    d.custom.forEach((lst,i)=>{
+      const card=document.createElement('div');
+      card.className='custom-list-card';
+      card.innerHTML='<div class="fav-icon-box">♫</div><div class="fav-meta"><div class="fav-name"></div><div class="fav-cnt"></div></div><span class="news-arrow">›</span>';
+      card.querySelector('.fav-name').textContent=lst.name;
+      card.querySelector('.fav-cnt').textContent=cntRu(lst.songs.length);
+      card.onclick=()=>{if(typeof openListDetail==='function')openListDetail(i);};
+      wrap.appendChild(card);
+    });
+  }
+  const openBtn=document.getElementById('new-list-btn');
+  const sheet=document.getElementById('new-list-sheet');
+  const inp=document.getElementById('nls-inp');
+  const cancelBtn=document.getElementById('nls-cancel');
+  const saveBtn=document.getElementById('nls-save');
+
+  if(openBtn&&sheet){
+    openBtn.onclick=()=>{
+      const oldForm=document.getElementById('new-list-form');
+      if(oldForm)oldForm.hidden=true;
+      openBtn.hidden=false;
+      sheet.hidden=false;
+      inp.value='';
+      setTimeout(()=>inp.focus(),60);
+    };
+    cancelBtn.onclick=()=>{sheet.hidden=true;};
+    sheet.onclick=(e)=>{if(e.target===sheet)sheet.hidden=true;};
+    saveBtn.onclick=()=>{
+      const name=inp.value.trim();
+      if(!name)return;
+      const d=readStore();
+      d.custom.push({name:name,songs:[]});
+      localStorage.setItem('kv_lists',JSON.stringify(d));
+      sheet.hidden=true;
+      redrawCustom();
+    };
+    inp.onkeydown=(e)=>{if(e.key==='Enter')saveBtn.click();};
+  }
+  window.addEventListener('load',redrawCustom);
+  const backBtn=document.getElementById('list-det-back');
+  if(backBtn)backBtn.addEventListener('click',()=>setTimeout(redrawCustom,20));
+})();
+</script>
 </body>
 </html>
