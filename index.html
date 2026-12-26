@@ -1295,13 +1295,13 @@ function renderListsOverview() {
   $('fav-count-lbl').textContent = d.fav.length + ' ' + plural(d.fav.length, ['песня','песни','песен']);
   const wrap = $('custom-lists-wrap');
   if (!d.custom.length) {
-    wrap.innerHTML = O + 'div class="empty-lists-msg"' + C + 'У вас пока нет списков' + O + '/div' + C;
+    wrap.innerHTML = '<div class="empty-lists-msg">' + 'У вас пока нет списков' + '</div>';
   } else {
     wrap.innerHTML = d.custom.map((lst, i) =>
-      O + 'div class="custom-list-card" data-lidx="' + i + '"' + C +
-      O + 'div' + C + O + 'div class="fav-name"' + C + esc(lst.name) + O + '/div' + C +
-      O + 'div class="fav-cnt"' + C + lst.songs.length + ' ' + plural(lst.songs.length, ['песня','песни','песен']) + O + '/div' + C + O + '/div' + C +
-      O + 'span class="news-arrow"' + C + '›' + O + '/span' + C + O + '/div' + C
+      '<div class="custom-list-card" data-lidx="' + i + '">' +
+      '<div>' + '<div class="fav-name">' + esc(lst.name) + '</div>' +
+      '<div class="fav-cnt">' + lst.songs.length + ' ' + plural(lst.songs.length, ['песня','песни','песен']) + '</div>' + '</div>' +
+      '<span class="news-arrow">' + '›' + '</span>' + '</div>'
     ).join('');
     wrap.querySelectorAll('.custom-list-card').forEach(el => {
       el.onclick = () => openListDetail(parseInt(el.dataset.lidx, 10));
@@ -1323,16 +1323,16 @@ function openListDetail(key) {
   $('list-pick-res').hidden = true;
   const box = $('list-detail-songs');
   if (!lst.songs.length) {
-    box.innerHTML = O + 'p class="msg"' + C + 'В этом списке пока нет песен.' + O + '/p' + C;
+    box.innerHTML = '<p class="msg">' + 'В этом списке пока нет песен.' + '</p>';
   } else {
     box.innerHTML = lst.songs.map((n, si) =>
-      O + 'div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"' + C +
-      O + 'button class="song" style="flex:1;margin:0;" data-n="' + n + '"' + C +
-      O + 'span class="dot ' + (stageOf[n]||'pre') + '"' + C + O + '/span' + C +
-      O + 'span class="t"' + C + esc(title(n)) + O + '/span' + C +
-      O + 'span class="no"' + C + n + O + '/span' + C + O + '/button' + C +
-      O + 'button type="button" class="list-del-btn" data-rm="' + si + '"' + C + '✕' + O + '/button' + C +
-      O + '/div' + C
+      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">' +
+      '<button class="song" style="flex:1;margin:0;" data-n="' + n + '">' +
+      '<span class="dot ' + (stageOf[n]||'pre') + '">' + '</span>' +
+      '<span class="t">' + esc(title(n)) + '</span>' +
+      '<span class="no">' + n + '</span>' + '</button>' +
+      '<button type="button" class="list-del-btn" data-rm="' + si + '">' + '✕' + '</button>' +
+      '</div>'
     ).join('');
     box.querySelectorAll('button.song').forEach(b => b.onclick = () => openSong(parseInt(b.dataset.n, 10), false));
     box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
@@ -1402,10 +1402,10 @@ $('list-add-q').oninput = () => {
   if (!hits.length) { resBox.hidden = true; return; }
   resBox.hidden = false;
   resBox.innerHTML = hits.map(n =>
-    O + 'div class="list-pick-item" data-add="' + n + '"' + C +
-    O + 'span' + C + esc(title(n)) + O + '/span' + C +
-    O + 'span style="color:#b81d1d;font-weight:700;"' + C + '+ ' + n + O + '/span' + C +
-    O + '/div' + C
+    '<div class="list-pick-item" data-add="' + n + '">' +
+    '<span>' + esc(title(n)) + '</span>' +
+    '<span style="color:#b81d1d;font-weight:700;">' + '+ ' + n + '</span>' +
+    '</div>'
   ).join('');
   resBox.querySelectorAll('[data-add]').forEach(el => el.onclick = () => {
     const n = parseInt(el.dataset.add, 10);
