@@ -444,6 +444,13 @@ body.fs #fsx{display:block}
     </div>
     <div id="custom-lists-wrap"></div>
     <button type="button" class="new-list-btn" id="new-list-btn">+ Новый список</button>
+    <div id="new-list-form" hidden style="margin-top:12px;background:#fcfaf5;border:1px solid #e6dfd3;border-radius:16px;padding:14px;">
+      <input type="text" id="new-list-inp" class="list-add-input" placeholder="Название нового списка…">
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;">
+        <button type="button" id="new-list-cancel" class="clear-btn">Отмена</button>
+        <button type="button" id="new-list-save" style="background:#b81d1d;color:#fff;border:none;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer;">Создать</button>
+      </div>
+    </div>
   </div>
   <div id="list-detail" hidden>
     <div class="list-det-bar">
@@ -1318,12 +1325,25 @@ $('list-det-back').onclick = () => {
   renderListsOverview();
 };
 $('new-list-btn').onclick = () => {
-  const name = prompt('Название нового списка:');
-  if (!name || !name.trim()) return;
-  const d = getListsStore();
-  d.custom.push({ name: name.trim(), songs: [] });
-  saveListsStore(d);
+  $('new-list-btn').hidden = true;
+  $('new-list-form').hidden = false;
+  $('new-list-inp').value = '';
+  $('new-list-inp').focus();
 };
+$('new-list-cancel').onclick = () => {
+  $('new-list-form').hidden = true;
+  $('new-list-btn').hidden = false;
+};
+$('new-list-save').onclick = () => {
+  const name = $('new-list-inp').value.trim();
+  if (!name) return;
+  const d = getListsStore();
+  d.custom.push({ name: name, songs: [] });
+  saveListsStore(d);
+  $('new-list-form').hidden = true;
+  $('new-list-btn').hidden = false;
+};
+$('new-list-inp').onkeydown = (e) => { if (e.key === 'Enter') $('new-list-save').click(); };
 $('list-det-del').onclick = () => {
   if (activeListKey === null || activeListKey === 'fav') return;
   if (!confirm('Удалить этот список?')) return;
