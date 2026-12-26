@@ -372,6 +372,29 @@ body.fs #fsx{display:block}
   .list-pick-item { padding:10px 12px; border-bottom:1px solid #f0ece3; font-size:14px; cursor:pointer; display:flex; justify-content:space-between; }
   .tools { display:flex; justify-content:space-between; align-items:center; gap:8px; }
   .fav-song-btn { background:#fcfaf5; border:1px solid #e2dbd0; border-radius:10px; padding:6px 12px; font-size:14px; font-weight:600; color:#b81d1d; cursor:pointer; }
+
+  /* ===== Cabecera estilo Resucito ===== */
+  header.top {
+    background: #c4121a !important;
+    color: #ffffff !important;
+    font-size: clamp(27px, 8vw, 39px) !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.02em !important;
+    padding: 24px 10px 22px !important;
+    line-height: 1.05 !important;
+    text-align: center !important;
+  }
+  .sub {
+    font-family: 'Caveat', cursive !important;
+    color: #c4121a !important;
+    font-size: clamp(30px, 8.2vw, 38px) !important;
+    font-weight: 700 !important;
+    font-style: normal !important;
+    line-height: 1.05 !important;
+    margin: 14px auto 16px !important;
+    padding: 0 12px !important;
+    text-align: center !important;
+  }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -382,11 +405,12 @@ body.fs #fsx{display:block}
       window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
     }
   </script>
+<link rel="stylesheet" href="https://googleapis.com">
 </head>
 <body>
 
 <header class="top">ХРИСТОС ВОСКРЕС</header>
-<div class="sub">Песни Неокатехуменального Пути</div>
+<div class="sub">Песни Неокатехуменального<br>Пути</div>
 
 <main class="wrap">
   <label class="search">
