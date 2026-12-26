@@ -191,7 +191,7 @@ body.fs #fsx{display:block}
     cursor: pointer;
     padding: 2px 6px;
   }
-  #aud.floating {
+  #aud.floating { z-index: 9200 !important;
     position: fixed;
     left: 10px;
     right: 10px;
@@ -603,6 +603,7 @@ body.fs #fsx{display:block}
   </div>
   <div class="tools"><button type="button" class="fav-song-btn" id="song-fav-btn">♡ В избранное</button><button class="fs-btn" id="fs">На весь экран</button></div>
   <div id="pdf"></div>
+  <div id="aud-new" hidden style="margin:8px 12px;"><audio id="au-new" controls preload="metadata" style="width:100%;"></audio></div>
     <div id="aud" hidden>
     <div id="mini-bar">
       <span id="mini-title" title="Открыть песню"></span>
@@ -846,42 +847,74 @@ addEventListener('resize',()=>{
 });
 
 /* ===== Аудио: mp3 → m4a → wav ===== */
-function showAudio(n,my){
-  const au=$('au'),aud=$('aud'),view=$('view');
-  if(aud.parentElement!==view)view.appendChild(aud);
-  aud.classList.remove('floating');
-  document.body.classList.remove('has-mini');
-  if(playingSong===n && au.src && !au.error){
-    aud.hidden=false;
-    return;
-  }
-  playingSong=n;
+function loadSongAudio(elAud,elWrap,n,my,onFail){
   let idx=0;
-  aud.hidden=false;
+  elWrap.hidden=false;
   function tryNext(){
     if(my!==tok)return;
     if(idx>=CFG.audioExt.length){
-      aud.hidden=true;
-      playingSong=0;
+      elWrap.hidden=true;
+      if(onFail)onFail();
       return;
     }
-    au.src=`${CFG.audioDir}/${code(n)}.${CFG.audioExt[idx++]}`;
+    elAud.src=CFG.audioDir+'/'+code(n)+'.'+CFG.audioExt[idx++];
   }
-  au.onerror=tryNext;
+  elAud.onerror=tryNext;
   tryNext();
+}
+
+function showAudio(n,my){
+  const au=$('au'),aud=$('aud'),view=$('view'),audN=$('aud-new'),auN=$('au-new');
+  audN.hidden=true;auN.pause();auN.removeAttribute('src');
+  const isPlayingOther=(!au.paused && au.src && playingSong && playingSong!==n);
+
+  if(playingSong===n && au.src && !au.error){
+    if(aud.parentElement!==view)view.insertBefore(aud,$('chords-box'));
+    aud.classList.remove('floating');
+    document.body.classList.remove('has-mini');
+    aud.hidden=false;
+    return;
+  }
+
+  if(isPlayingOther){
+    // Mantener el canto anterior sonando abajo en el mini-reproductor
+    $('mini-title').textContent=title(playingSong);
+    if(aud.parentElement!==document.body)document.body.appendChild(aud);
+    aud.hidden=false;aud.classList.add('floating');
+    document.body.classList.add('has-mini');
+    // Cargar el audio del canto nuevo arriba: solo sustituye al anterior cuando pulses Play
+    loadSongAudio(auN,audN,n,my,null);
+    auN.onplay=()=>{
+      playAllMode=false;
+      au.pause();
+      const t=auN.currentTime,s=auN.src;
+      auN.pause();audN.hidden=true;
+      playingSong=n;
+      if(aud.parentElement!==view)view.insertBefore(aud,$('chords-box'));
+      aud.classList.remove('floating');
+      document.body.classList.remove('has-mini');
+      aud.hidden=false;
+      au.src=s;au.currentTime=t;au.play().catch(()=>{});
+    };
+    return;
+  }
+
+  playAllMode=false;
+  if(aud.parentElement!==view)view.insertBefore(aud,$('chords-box'));
+  aud.classList.remove('floating');
+  document.body.classList.remove('has-mini');
+  playingSong=n;
+  loadSongAudio(au,aud,n,my,()=>{playingSong=0;});
 }
 
 /* ===== Экран песни ===== */
 let cur=0,tok=0;
 function openSong(n,fromHist){
-  if(playingSong!==n)playAllMode=false;
   cur=n;const my=++tok;
   $('vt').textContent=title(n);
   $('view').classList.add('open');
   document.body.style.overflow='hidden';
   $('pdf').scrollTop=0;
-  $('aud').hidden=true;
-  $('au').removeAttribute('src');
   if(!fromHist)history.pushState({n},'','#'+n);
   showPdf(n,my);
   showAudio(n,my);
