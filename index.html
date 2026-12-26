@@ -307,6 +307,36 @@ body.fs #fsx{display:block}
     object-fit: cover;
     display: block;
   }
+
+  /* ===== Кнопка Воспроизвести всё ===== */
+  .cnt-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 10px 0 8px;
+  }
+  .cnt-bar .count { margin: 0 !important; }
+  .play-all-btn {
+    background: none;
+    border: none;
+    color: #b81d1d;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 4px 2px;
+  }
+  .play-all-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: #b81d1d;
+    fill: none;
+    stroke-width: 2;
+    flex-shrink: 0;
+  }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -330,7 +360,7 @@ body.fs #fsx{display:block}
   </label>
   <div class="grid" id="stages"></div>
   <div class="pills" id="pills"></div>
-  <div class="count" id="cnt">…</div>
+  <div class="cnt-bar"><div class="count" id="cnt">…</div><button type="button" class="play-all-btn" id="play-all-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="#b81d1d" stroke="none"/></svg><span>Воспроизвести всё</span></button></div>
   <div id="msg"></div>
   <div id="list"></div>
 </main>
@@ -603,6 +633,7 @@ function render(){
     if(q&&!(isN?String(n).startsWith(q):norm(title(n)).includes(nq)))continue;
     res.push(n);
   }
+  window.currentSongList=res.slice();
   $('cnt').textContent=res.length+' '+plural(res.length,['песня','песни','песен']);
   $('list').innerHTML=res.length
     ?res.map(n=>`<button class="song" data-n="${n}"><span class="dot ${stageOf[n]||'pre'}"></span><span class="t">${esc(title(n))}</span><span class="no">${n}</span></button>`).join('')
@@ -707,6 +738,7 @@ function showAudio(n,my){
 /* ===== Экран песни ===== */
 let cur=0,tok=0;
 function openSong(n,fromHist){
+  if(playingSong!==n)playAllMode=false;
   cur=n;const my=++tok;
   $('vt').textContent=title(n);
   $('view').classList.add('open');
@@ -860,6 +892,7 @@ pdfEl.addEventListener('touchmove', e => {
 /* ===== Фоновое воспроизведение в меню ===== */
 let playingSong = 0;
 function stopAudioCompletely() {
+  playAllMode = false;
   const a = $('au'), aud = $('aud');
   a.pause();
   a.removeAttribute('src');
@@ -1041,6 +1074,51 @@ function applyTheme(t){
 }
 document.querySelectorAll('.theme-opt').forEach(b=>b.onclick=()=>{tapVib();applyTheme(b.dataset.theme);});
 applyTheme(localStorage.getItem('kv_theme')||'light');
+
+
+/* ===== Воспроизвести всё подряд ===== */
+let playAllMode=false,playAllQueue=[],playAllIdx=0;
+
+function playQueueItem(idx){
+  if(!playAllMode || idx>=playAllQueue.length){
+    playAllMode=false;
+    return;
+  }
+  playAllIdx=idx;
+  const n=playAllQueue[idx];
+  const au=$('au'),aud=$('aud');
+  playingSong=n;
+  $('mini-title').textContent=title(n);
+  if(aud.parentElement!==document.body)document.body.appendChild(aud);
+  aud.hidden=false;
+  aud.classList.add('floating');
+  document.body.classList.add('has-mini');
+
+  let extIdx=0;
+  function tryExt(){
+    if(!playAllMode || playingSong!==n)return;
+    if(extIdx>=CFG.audioExt.length){
+      playQueueItem(idx+1);
+      return;
+    }
+    au.src=CFG.audioDir+'/'+code(n)+'.'+CFG.audioExt[extIdx++];
+    au.play().catch(()=>{});
+  }
+  au.onerror=tryExt;
+  tryExt();
+}
+
+$('au').addEventListener('ended',()=>{
+  if(playAllMode)playQueueItem(playAllIdx+1);
+});
+
+$('play-all-btn').onclick=()=>{
+  const list=window.currentSongList||[];
+  if(!list.length)return;
+  playAllQueue=list.slice();
+  playAllMode=true;
+  playQueueItem(0);
+};
 
 /* ===== Запуск ===== */
 (async()=>{
