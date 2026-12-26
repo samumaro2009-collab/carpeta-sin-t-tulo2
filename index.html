@@ -337,6 +337,41 @@ body.fs #fsx{display:block}
     stroke-width: 2;
     flex-shrink: 0;
   }
+
+  /* ===== Раздел Списки и Избранное ===== */
+  .fav-card {
+    display:flex; align-items:center; justify-content:space-between; gap:14px;
+    background:#fcfaf5; border:1px solid #e6dfd3; border-radius:16px;
+    padding:14px 16px; cursor:pointer; margin-bottom:22px;
+  }
+  body.theme-dark .fav-card, body.theme-dark .custom-list-card { background:#22211f!important; border-color:#33312d!important; }
+  .fav-icon-box {
+    width:46px; height:46px; border-radius:12px; background:#fbeaea;
+    display:flex; align-items:center; justify-content:center; color:#d93838; font-size:22px; flex-shrink:0;
+  }
+  .fav-meta { flex:1; }
+  .fav-name { font-size:17px; font-weight:700; }
+  .fav-cnt { font-size:13px; color:#777; margin-top:2px; }
+  .empty-lists-msg { text-align:center; color:#888; font-size:15px; margin:26px 0 20px; }
+  .new-list-btn {
+    width:100%; padding:16px; border:1.5px dashed #cfc8ba; border-radius:16px;
+    background:transparent; color:#555; font-size:16px; font-weight:600;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+  }
+  .custom-list-card {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:#fcfaf5; border:1px solid #e6dfd3; border-radius:14px;
+    padding:14px 16px; margin-bottom:10px; cursor:pointer;
+  }
+  .list-det-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+  .list-back-btn { background:none; border:none; color:#b81d1d; font-size:15px; font-weight:700; cursor:pointer; padding:4px 0; }
+  .list-del-btn { background:#fbeaea; border:none; color:#b81d1d; border-radius:10px; padding:6px 10px; font-size:13px; font-weight:600; cursor:pointer; }
+  .list-add-box { margin:12px 0 16px; }
+  .list-add-input { width:100%; padding:11px 14px; border-radius:12px; border:1px solid #dcd6ca; font-size:15px; box-sizing:border-box; }
+  .list-pick-res { max-height:190px; overflow-y:auto; border:1px solid #e6dfd3; border-radius:12px; margin-top:6px; background:#fff; }
+  .list-pick-item { padding:10px 12px; border-bottom:1px solid #f0ece3; font-size:14px; cursor:pointer; display:flex; justify-content:space-between; }
+  .tools { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .fav-song-btn { background:#fcfaf5; border:1px solid #e2dbd0; border-radius:10px; padding:6px 12px; font-size:14px; font-weight:600; color:#b81d1d; cursor:pointer; }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -364,6 +399,34 @@ body.fs #fsx{display:block}
   <div id="msg"></div>
   <div id="list"></div>
 </main>
+
+<section id="tab-lists" class="tab-page">
+  <h2 class="tab-title" id="lists-title">Списки</h2>
+  <div id="lists-main">
+    <div class="fav-card" id="open-fav-btn">
+      <div class="fav-icon-box">♥</div>
+      <div class="fav-meta">
+        <div class="fav-name">Избранное</div>
+        <div class="fav-cnt" id="fav-count-lbl">0 песен</div>
+      </div>
+      <span class="news-arrow">›</span>
+    </div>
+    <div id="custom-lists-wrap"></div>
+    <button type="button" class="new-list-btn" id="new-list-btn">+ Новый список</button>
+  </div>
+  <div id="list-detail" hidden>
+    <div class="list-det-bar">
+      <button type="button" class="list-back-btn" id="list-det-back">← Все списки</button>
+      <button type="button" class="play-all-btn" id="list-play-all">▶ Воспроизвести всё</button>
+      <button type="button" class="list-del-btn" id="list-det-del" hidden>Удалить</button>
+    </div>
+    <div class="list-add-box">
+      <input type="search" class="list-add-input" id="list-add-q" placeholder="+ Добавить песню (введите номер или название)…">
+      <div class="list-pick-res" id="list-pick-res" hidden></div>
+    </div>
+    <div id="list-detail-songs"></div>
+  </div>
+</section>
 
 <section id="tab-tuner" class="tab-page">
   <h2 class="tab-title">Тюнер</h2>
@@ -447,6 +510,10 @@ body.fs #fsx{display:block}
     <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 10h8M8 14h8"/></svg>
     <span>Песни</span>
   </button>
+  <button type="button" class="bnav-btn" data-tab="lists">
+    <svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+    <span>Списки</span>
+  </button>
   <button type="button" class="bnav-btn" data-tab="tuner">
     <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
     <span>Тюнер</span>
@@ -466,7 +533,7 @@ body.fs #fsx{display:block}
     <button class="back" id="back">← Назад</button>
     <div class="vt" id="vt"></div>
   </div>
-  <div class="tools"><button class="fs-btn" id="fs">На весь экран</button></div>
+  <div class="tools"><button type="button" class="fav-song-btn" id="song-fav-btn">♡ В избранное</button><button class="fs-btn" id="fs">На весь экран</button></div>
   <div id="pdf"></div>
     <div id="aud" hidden>
     <div id="mini-bar">
@@ -648,6 +715,7 @@ $('stages').onclick=e=>{
   F.stage=F.stage===b.dataset.k?null:b.dataset.k;
   document.querySelectorAll('.stage').forEach(x=>{const on=x.dataset.k===F.stage;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
   render();
+  renderListsOverview();
 };
 $('pills').onclick=e=>{
   const b=e.target.closest('.pill');if(!b)return;
@@ -750,6 +818,7 @@ function openSong(n,fromHist){
   showPdf(n,my);
   showAudio(n,my);
   showChords(n,my);
+  updateSongFavBtn();
 }
 function closeSong(){
   const prevSong=cur;
@@ -913,6 +982,8 @@ function switchTab(tab) {
   if (cur) closeSong();
   document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   document.querySelector('main').style.display = (tab === 'home') ? '' : 'none';
+  $('tab-lists').classList.toggle('active', tab === 'lists');
+  if (tab === 'lists') { $('list-det-back').click(); }
   $('tab-tuner').classList.toggle('active', tab === 'tuner');
   $('tab-news').classList.toggle('active', tab === 'news');
   $('tab-settings').classList.toggle('active', tab === 'settings');
@@ -1118,6 +1189,151 @@ $('play-all-btn').onclick=()=>{
   playAllQueue=list.slice();
   playAllMode=true;
   playQueueItem(0);
+};
+
+
+/* ===== Логика Избранного и Пользовательских списков ===== */
+let activeListKey = null;
+function getListsStore() {
+  try {
+    const d = JSON.parse(localStorage.getItem('kv_lists') || '{}');
+    if (!Array.isArray(d.fav)) d.fav = [];
+    if (!Array.isArray(d.custom)) d.custom = [];
+    return d;
+  } catch (e) { return { fav: [], custom: [] }; }
+}
+function saveListsStore(d) {
+  localStorage.setItem('kv_lists', JSON.stringify(d));
+  renderListsOverview();
+}
+function updateSongFavBtn() {
+  if (!cur) return;
+  const d = getListsStore();
+  const isFav = d.fav.includes(cur);
+  $('song-fav-btn').textContent = isFav ? '♥ В избранном' : '♡ В избранное';
+}
+$('song-fav-btn').onclick = () => {
+  if (!cur) return;
+  const d = getListsStore();
+  const idx = d.fav.indexOf(cur);
+  if (idx >= 0) d.fav.splice(idx, 1);
+  else d.fav.push(cur);
+  saveListsStore(d);
+  updateSongFavBtn();
+};
+
+function renderListsOverview() {
+  const d = getListsStore();
+  $('fav-count-lbl').textContent = d.fav.length + ' ' + plural(d.fav.length, ['песня','песни','песен']);
+  const wrap = $('custom-lists-wrap');
+  if (!d.custom.length) {
+    wrap.innerHTML = O + 'div class="empty-lists-msg"' + C + 'У вас пока нет списков' + O + '/div' + C;
+  } else {
+    wrap.innerHTML = d.custom.map((lst, i) =>
+      O + 'div class="custom-list-card" data-lidx="' + i + '"' + C +
+      O + 'div' + C + O + 'div class="fav-name"' + C + esc(lst.name) + O + '/div' + C +
+      O + 'div class="fav-cnt"' + C + lst.songs.length + ' ' + plural(lst.songs.length, ['песня','песни','песен']) + O + '/div' + C + O + '/div' + C +
+      O + 'span class="news-arrow"' + C + '›' + O + '/span' + C + O + '/div' + C
+    ).join('');
+    wrap.querySelectorAll('.custom-list-card').forEach(el => {
+      el.onclick = () => openListDetail(parseInt(el.dataset.lidx, 10));
+    });
+  }
+}
+
+function openListDetail(key) {
+  activeListKey = key;
+  const d = getListsStore();
+  const isFav = key === 'fav';
+  const lst = isFav ? { name: 'Избранное', songs: d.fav } : d.custom[key];
+  if (!lst) return;
+  $('lists-title').textContent = lst.name;
+  $('lists-main').hidden = true;
+  $('list-detail').hidden = false;
+  $('list-det-del').hidden = isFav;
+  $('list-add-q').value = '';
+  $('list-pick-res').hidden = true;
+  const box = $('list-detail-songs');
+  if (!lst.songs.length) {
+    box.innerHTML = O + 'p class="msg"' + C + 'В этом списке пока нет песен.' + O + '/p' + C;
+  } else {
+    box.innerHTML = lst.songs.map((n, si) =>
+      O + 'div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"' + C +
+      O + 'button class="song" style="flex:1;margin:0;" data-n="' + n + '"' + C +
+      O + 'span class="dot ' + (stageOf[n]||'pre') + '"' + C + O + '/span' + C +
+      O + 'span class="t"' + C + esc(title(n)) + O + '/span' + C +
+      O + 'span class="no"' + C + n + O + '/span' + C + O + '/button' + C +
+      O + 'button type="button" class="list-del-btn" data-rm="' + si + '"' + C + '✕' + O + '/button' + C +
+      O + '/div' + C
+    ).join('');
+    box.querySelectorAll('button.song').forEach(b => b.onclick = () => openSong(parseInt(b.dataset.n, 10), false));
+    box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
+      const idx = parseInt(b.dataset.rm, 10);
+      const st = getListsStore();
+      if (isFav) st.fav.splice(idx, 1);
+      else st.custom[key].songs.splice(idx, 1);
+      saveListsStore(st);
+      openListDetail(key);
+    });
+  }
+}
+
+$('open-fav-btn').onclick = () => openListDetail('fav');
+$('list-det-back').onclick = () => {
+  activeListKey = null;
+  $('lists-title').textContent = 'Списки';
+  $('list-detail').hidden = true;
+  $('lists-main').hidden = false;
+  renderListsOverview();
+};
+$('new-list-btn').onclick = () => {
+  const name = prompt('Название нового списка:');
+  if (!name || !name.trim()) return;
+  const d = getListsStore();
+  d.custom.push({ name: name.trim(), songs: [] });
+  saveListsStore(d);
+};
+$('list-det-del').onclick = () => {
+  if (activeListKey === null || activeListKey === 'fav') return;
+  if (!confirm('Удалить этот список?')) return;
+  const d = getListsStore();
+  d.custom.splice(activeListKey, 1);
+  saveListsStore(d);
+  $('list-det-back').click();
+};
+$('list-play-all').onclick = () => {
+  const d = getListsStore();
+  const songs = activeListKey === 'fav' ? d.fav : (d.custom[activeListKey]?.songs || []);
+  if (!songs.length) return;
+  playAllQueue = songs.slice();
+  playAllMode = true;
+  playQueueItem(0);
+};
+$('list-add-q').oninput = () => {
+  const q = $('list-add-q').value.trim();
+  const resBox = $('list-pick-res');
+  if (!q) { resBox.hidden = true; return; }
+  const nq = norm(q), isN = /^\d+$/.test(q), hits = [];
+  for (let n = 1; n <= CFG.total; n++) {
+    if (isN ? String(n).startsWith(q) : norm(title(n)).includes(nq)) hits.push(n);
+    if (hits.length >= 15) break;
+  }
+  if (!hits.length) { resBox.hidden = true; return; }
+  resBox.hidden = false;
+  resBox.innerHTML = hits.map(n =>
+    O + 'div class="list-pick-item" data-add="' + n + '"' + C +
+    O + 'span' + C + esc(title(n)) + O + '/span' + C +
+    O + 'span style="color:#b81d1d;font-weight:700;"' + C + '+ ' + n + O + '/span' + C +
+    O + '/div' + C
+  ).join('');
+  resBox.querySelectorAll('[data-add]').forEach(el => el.onclick = () => {
+    const n = parseInt(el.dataset.add, 10);
+    const d = getListsStore();
+    const arr = activeListKey === 'fav' ? d.fav : d.custom[activeListKey].songs;
+    if (!arr.includes(n)) arr.push(n);
+    saveListsStore(d);
+    openListDetail(activeListKey);
+  });
 };
 
 /* ===== Запуск ===== */
