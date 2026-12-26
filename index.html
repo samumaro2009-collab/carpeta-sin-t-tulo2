@@ -402,6 +402,17 @@ body.fs #fsx{display:block}
     margin: 12px auto 14px !important;
     padding: 0 8px !important;
   }
+
+  .sheet-backdrop { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.42); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet-backdrop[hidden] { display: none !important; }
+  .sheet-box { width: 100%; max-width: 680px; background: var(--bg,#fff); color: var(--text,#1c1c1c); border-radius: 24px 24px 0 0; padding: 12px 18px 28px; box-shadow: 0 -8px 30px rgba(0,0,0,0.18); box-sizing: border-box; }
+  .sheet-handle { width: 40px; height: 4px; border-radius: 4px; background: #d0ccc4; margin: 0 auto 16px; }
+  .sheet-title { font-size: 20px; font-weight: 700; margin: 0 0 14px; }
+  .sheet-input { width: 100%; padding: 14px 16px; border-radius: 14px; border: 1.5px solid #dcd6ca; font-size: 16px; box-sizing: border-box; margin-bottom: 16px; background: var(--card,#fcfaf5); color: var(--text,#1c1c1c); }
+  .sheet-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sheet-cancel { padding: 14px; border-radius: 14px; border: none; background: #efece6; color: #333; font-size: 16px; font-weight: 600; cursor: pointer; }
+  .sheet-save { padding: 14px; border-radius: 14px; border: none; background: #b81d1d; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .custom-list-card { display:flex; align-items:center; justify-content:space-between; gap:14px; background:#fcfaf5; border:1px solid #e6dfd3; border-radius:16px; padding:14px 16px; margin-bottom:12px; cursor:pointer; }
 </style>
   <link rel="manifest" href="/manifest.json">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
@@ -444,13 +455,7 @@ body.fs #fsx{display:block}
     </div>
     <div id="custom-lists-wrap"></div>
     <button type="button" class="new-list-btn" id="new-list-btn">+ Новый список</button>
-    <div id="new-list-form" hidden style="margin-top:12px;background:#fcfaf5;border:1px solid #e6dfd3;border-radius:16px;padding:14px;">
-      <input type="text" id="new-list-inp" class="list-add-input" placeholder="Название нового списка…">
-      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end;">
-        <button type="button" id="new-list-cancel" class="clear-btn">Отмена</button>
-        <button type="button" id="new-list-save" style="background:#b81d1d;color:#fff;border:none;border-radius:10px;padding:8px 16px;font-weight:600;cursor:pointer;">Создать</button>
-      </div>
-    </div>
+    
   </div>
   <div id="list-detail" hidden>
     <div class="list-det-bar">
@@ -1232,6 +1237,12 @@ $('play-all-btn').onclick=()=>{
 
 /* ===== Логика Избранного и Пользовательских списков ===== */
 let activeListKey = null;
+function listCountTxt(n){
+  const m10=n%10,m100=n%100;
+  if(m10===1&&m100!==11)return n+' песня';
+  if(m10>=2&&m10<=4&&(m100<12||m100>14))return n+' песни';
+  return n+' песен';
+}
 function getListsStore() {
   try {
     const d = JSON.parse(localStorage.getItem('kv_lists') || '{}');
@@ -1247,8 +1258,7 @@ function saveListsStore(d) {
 function updateSongFavBtn() {
   if (!cur) return;
   const d = getListsStore();
-  const isFav = d.fav.includes(cur);
-  $('song-fav-btn').textContent = isFav ? '♥ В избранном' : '♡ В избранное';
+  $('song-fav-btn').textContent = d.fav.includes(cur) ? '♥ В избранном' : '♡ В избранное';
 }
 $('song-fav-btn').onclick = () => {
   if (!cur) return;
@@ -1259,26 +1269,25 @@ $('song-fav-btn').onclick = () => {
   saveListsStore(d);
   updateSongFavBtn();
 };
-
 function renderListsOverview() {
   const d = getListsStore();
-  $('fav-count-lbl').textContent = d.fav.length + ' ' + plural(d.fav.length, ['песня','песни','песен']);
+  $('fav-count-lbl').textContent = listCountTxt(d.fav.length);
   const wrap = $('custom-lists-wrap');
   if (!d.custom.length) {
-    wrap.innerHTML = O + 'div class="empty-lists-msg"' + C + 'У вас пока нет списков' + O + '/div' + C;
+    wrap.innerHTML = '<div class="empty-lists-msg">У вас пока нет списков</div>';
   } else {
     wrap.innerHTML = d.custom.map((lst, i) =>
-      O + 'div class="custom-list-card" data-lidx="' + i + '"' + C +
-      O + 'div' + C + O + 'div class="fav-name"' + C + esc(lst.name) + O + '/div' + C +
-      O + 'div class="fav-cnt"' + C + lst.songs.length + ' ' + plural(lst.songs.length, ['песня','песни','песен']) + O + '/div' + C + O + '/div' + C +
-      O + 'span class="news-arrow"' + C + '›' + O + '/span' + C + O + '/div' + C
+      '<div class="custom-list-card" data-lidx="' + i + '">' +
+      '<div class="fav-icon-box">♫</div>' +
+      '<div class="fav-meta"><div class="fav-name">' + escHtml(lst.name) + '</div>' +
+      '<div class="fav-cnt">' + listCountTxt(lst.songs.length) + '</div></div>' +
+      '<span class="news-arrow">›</span></div>'
     ).join('');
     wrap.querySelectorAll('.custom-list-card').forEach(el => {
       el.onclick = () => openListDetail(parseInt(el.dataset.lidx, 10));
     });
   }
 }
-
 function openListDetail(key) {
   activeListKey = key;
   const d = getListsStore();
@@ -1293,16 +1302,15 @@ function openListDetail(key) {
   $('list-pick-res').hidden = true;
   const box = $('list-detail-songs');
   if (!lst.songs.length) {
-    box.innerHTML = O + 'p class="msg"' + C + 'В этом списке пока нет песен.' + O + '/p' + C;
+    box.innerHTML = '<p class="msg">В этом списке пока нет песен.</p>';
   } else {
     box.innerHTML = lst.songs.map((n, si) =>
-      O + 'div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"' + C +
-      O + 'button class="song" style="flex:1;margin:0;" data-n="' + n + '"' + C +
-      O + 'span class="dot ' + (stageOf[n]||'pre') + '"' + C + O + '/span' + C +
-      O + 'span class="t"' + C + esc(title(n)) + O + '/span' + C +
-      O + 'span class="no"' + C + n + O + '/span' + C + O + '/button' + C +
-      O + 'button type="button" class="list-del-btn" data-rm="' + si + '"' + C + '✕' + O + '/button' + C +
-      O + '/div' + C
+      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">' +
+      '<button class="song" style="flex:1;margin:0;" data-n="' + n + '">' +
+      '<span class="dot ' + (stageOf[n]||'pre') + '"></span>' +
+      '<span class="t">' + escHtml(title(n)) + '</span>' +
+      '<span class="no">' + n + '</span></button>' +
+      '<button type="button" class="list-del-btn" data-rm="' + si + '">✕</button></div>'
     ).join('');
     box.querySelectorAll('button.song').forEach(b => b.onclick = () => openSong(parseInt(b.dataset.n, 10), false));
     box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => {
@@ -1315,7 +1323,6 @@ function openListDetail(key) {
     });
   }
 }
-
 $('open-fav-btn').onclick = () => openListDetail('fav');
 $('list-det-back').onclick = () => {
   activeListKey = null;
@@ -1325,23 +1332,19 @@ $('list-det-back').onclick = () => {
   renderListsOverview();
 };
 $('new-list-btn').onclick = () => {
-  $('new-list-btn').hidden = true;
-  $('new-list-form').hidden = false;
+  $('new-list-sheet').hidden = false;
   $('new-list-inp').value = '';
-  $('new-list-inp').focus();
+  setTimeout(() => $('new-list-inp').focus(), 60);
 };
-$('new-list-cancel').onclick = () => {
-  $('new-list-form').hidden = true;
-  $('new-list-btn').hidden = false;
-};
+$('new-list-cancel').onclick = () => { $('new-list-sheet').hidden = true; };
+$('new-list-sheet').onclick = (e) => { if (e.target === $('new-list-sheet')) $('new-list-sheet').hidden = true; };
 $('new-list-save').onclick = () => {
   const name = $('new-list-inp').value.trim();
   if (!name) return;
   const d = getListsStore();
   d.custom.push({ name: name, songs: [] });
   saveListsStore(d);
-  $('new-list-form').hidden = true;
-  $('new-list-btn').hidden = false;
+  $('new-list-sheet').hidden = true;
 };
 $('new-list-inp').onkeydown = (e) => { if (e.key === 'Enter') $('new-list-save').click(); };
 $('list-det-del').onclick = () => {
@@ -1364,7 +1367,7 @@ $('list-add-q').oninput = () => {
   const q = $('list-add-q').value.trim();
   const resBox = $('list-pick-res');
   if (!q) { resBox.hidden = true; return; }
-  const nq = norm(q), isN = /^\d+$/.test(q), hits = [];
+  const nq = norm(q), isN = /^[0-9]+$/.test(q), hits = [];
   for (let n = 1; n <= CFG.total; n++) {
     if (isN ? String(n).startsWith(q) : norm(title(n)).includes(nq)) hits.push(n);
     if (hits.length >= 15) break;
@@ -1372,10 +1375,7 @@ $('list-add-q').oninput = () => {
   if (!hits.length) { resBox.hidden = true; return; }
   resBox.hidden = false;
   resBox.innerHTML = hits.map(n =>
-    O + 'div class="list-pick-item" data-add="' + n + '"' + C +
-    O + 'span' + C + esc(title(n)) + O + '/span' + C +
-    O + 'span style="color:#b81d1d;font-weight:700;"' + C + '+ ' + n + O + '/span' + C +
-    O + '/div' + C
+    '<div class="list-pick-item" data-add="' + n + '"><span>' + escHtml(title(n)) + '</span><span style="color:#b81d1d;font-weight:700;">+ ' + n + '</span></div>'
   ).join('');
   resBox.querySelectorAll('[data-add]').forEach(el => el.onclick = () => {
     const n = parseInt(el.dataset.add, 10);
@@ -1412,5 +1412,6 @@ $('list-add-q').oninput = () => {
     });
     window.addEventListener("load", requestWakeLock);
   </script>
+<div class="sheet-backdrop" id="new-list-sheet" hidden><div class="sheet-box"><div class="sheet-handle"></div><h3 class="sheet-title">Новый список</h3><input type="text" id="new-list-inp" class="sheet-input" placeholder="Название списка"><div class="sheet-btns"><button type="button" id="new-list-cancel" class="sheet-cancel">Отмена</button><button type="button" id="new-list-save" class="sheet-save">Создать</button></div></div></div>
 </body>
 </html>
