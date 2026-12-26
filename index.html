@@ -927,10 +927,13 @@ function closeSong(){
   toggleFs(false);
   $('view').classList.remove('open');
   document.body.style.overflow='';
+  const audN=$('aud-new'),auN=$('au-new');
+  if(audN){audN.hidden=true;auN.pause();auN.removeAttribute('src');}
   const a=$('au'),aud=$('aud');
-  if(!a.paused && a.src && prevSong){
-    playingSong=prevSong;
-    $('mini-title').textContent=title(prevSong);
+  const activeId=playingSong||prevSong;
+  if(!a.paused && a.src && activeId){
+    playingSong=activeId;
+    $('mini-title').textContent=title(activeId);
     document.body.appendChild(aud);
     aud.hidden=false;
     aud.classList.add('floating');
