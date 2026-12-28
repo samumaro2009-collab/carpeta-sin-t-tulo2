@@ -1560,5 +1560,40 @@ $('list-add-q').oninput = () => {
 })();
 </script>
 <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "578d449321f8439896e578508aa7a337"}'></script>
+<div id="feedback-sheet" class="sheet-backdrop" hidden><div class="nls-box"><div class="nls-handle"></div><h3 class="nls-title">Предложить улучшение</h3><textarea id="fb-msg" class="nls-inp" rows="4" placeholder="Напишите вашу идею, пожелание или ошибку в песне…"></textarea><input type="text" id="fb-contact" class="nls-inp" placeholder="Ваше имя или контакт (необязательно)"><div class="nls-btns"><button type="button" id="fb-cancel" class="nls-cancel">Отмена</button><button type="button" id="fb-send" class="nls-save">Отправить</button></div></div></div>
+<script>
+(function(){
+  const openFb=document.getElementById('set-open-fb');
+  const sheet=document.getElementById('feedback-sheet');
+  const msg=document.getElementById('fb-msg');
+  const contact=document.getElementById('fb-contact');
+  const cancel=document.getElementById('fb-cancel');
+  const send=document.getElementById('fb-send');
+  if(!openFb||!sheet)return;
+  openFb.onclick=()=>{sheet.hidden=false;msg.value='';setTimeout(()=>msg.focus(),60);};
+  cancel.onclick=()=>{sheet.hidden=true;};
+  sheet.onclick=(e)=>{if(e.target===sheet)sheet.hidden=true;};
+  send.onclick=async()=>{
+    const text=msg.value.trim();
+    if(!text)return;
+    send.disabled=true;send.textContent='Отправка…';
+    try{
+      const ep='https://'+'formspree'+'.io/f/mbgywdpk';
+      const r=await fetch(ep,{
+        method:'POST',
+        headers:{'Accept':'application/json','Content-Type':'application/json'},
+        body:JSON.stringify({message:text,contact:contact.value.trim()||'Аноним'})
+      });
+      if(!r.ok)throw new Error('err');
+      sheet.hidden=true;
+      alert('Спасибо! Ваше сообщение отправлено.');
+    }catch(e){
+      alert('Не удалось отправить. Проверьте подключение к интернету.');
+    }finally{
+      send.disabled=false;send.textContent='Отправить';
+    }
+  };
+})();
+</script>
 </body>
 </html>
