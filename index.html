@@ -1137,25 +1137,30 @@ function autoCorrelate(buf,sr){
   return sr/maxpos;
 }
 
+let smoothCents=null;
 function updateTuner(){
   if(!tunerRunning)return;
   const buf=new Float32Array(analyser.fftSize);
   analyser.getFloatTimeDomainData(buf);
   const freq=autoCorrelate(buf,audioCtx.sampleRate);
-  const noteEl=$('tuner-note'),stEl=$('tuner-status'),hzEl=$('tuner-hz'),needle=$('tuner-needle');
+  const noteEl=$("tuner-note"),stEl=$("tuner-status"),hzEl=$("tuner-hz"),needle=$("tuner-needle");
   if(freq>60&&freq<1000){
     const noteNum=12*(Math.log(freq/440)/Math.log(2))+69;
     const rounded=Math.round(noteNum);
-    const cents=Math.floor((noteNum-rounded)*100);
+    const rawCents=(noteNum-rounded)*100;
+    smoothCents=(smoothCents===null)?rawCents:(smoothCents*0.85+rawCents*0.15);
+    const cents=Math.round(smoothCents);
     const name=NOTE_NAMES_RU[(rounded%12+12)%12];
     const octave=Math.floor(rounded/12)-1;
     noteEl.textContent=name+octave;
-    hzEl.textContent=freq.toFixed(1)+' Гц   '+(cents>0?'+'+cents:cents)+' ¢';
-    const deg=Math.max(-45,Math.min(45,cents*0.9));
-    needle.setAttribute('transform','rotate('+deg+' 150 140)');
-    if(Math.abs(cents)<=5){stEl.textContent='Настроено';stEl.className='tuner-status ok';}
-    else if(cents<0){stEl.textContent='Подтяните (выше)';stEl.className='tuner-status off';}
-    else{stEl.textContent='Ослабьте (ниже)';stEl.className='tuner-status off';}
+    hzEl.textContent=freq.toFixed(1)+" Гц   "+(cents>0?"+"+cents:cents)+" ¢";
+    const deg=Math.max(-45,Math.min(45,smoothCents*0.9));
+    needle.setAttribute("transform","rotate("+deg.toFixed(1)+" 150 140)");
+    if(Math.abs(cents)<=6){stEl.textContent="Настроено";stEl.className="tuner-status ok";}
+    else if(cents<0){stEl.textContent="Подтяните (выше)";stEl.className="tuner-status off";}
+    else{stEl.textContent="Ослабьте (ниже)";stEl.className="tuner-status off";}
+  }else{
+    smoothCents=null;
   }
   tunerRaf=requestAnimationFrame(updateTuner);
 }
